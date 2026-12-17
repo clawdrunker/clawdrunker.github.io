@@ -172,3 +172,9 @@ main p a,.note a{color:var(--ac)}
 .btp .bf{margin-top:6px}
 .brc{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px;font-size:14px}.brc small{color:var(--sub)}.brc .mk{font-size:11px}
 .ul{padding-left:1.2em;line-height:1.8}
+.gcf{flex-wrap:wrap;margin:12px 0}.gcf .chip{height:38px;font-size:13px}
+li.gc[hidden]{display:none}
+.gcw{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+.gcw a{display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:999px;font-size:13px;font-weight:600;color:var(--ink);text-decoration:none;background:var(--card)}
+.gcw a span{font-size:12px;color:var(--sub);font-weight:500}
+.gcw a:hover{border-color:var(--ac);color:var(--ac)}
