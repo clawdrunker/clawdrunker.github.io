@@ -135,3 +135,10 @@ main p a,.note a{color:var(--ac)}
 .recf input,.recf select{width:100%;min-width:0;height:40px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:16px "Noto Sans JP",sans-serif;padding:0 8px}
 @media(max-width:420px){.recf{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.recf label:nth-child(3){grid-column:1/-1}}
 .row[data-row]{cursor:pointer}
+.mlinks.wr{flex-wrap:wrap}.mlinks.wr a{flex:0 0 auto;min-height:40px}
+.it.gc{grid-template-columns:minmax(0,1fr)}
+.what .ti.gcn{font-size:16px;font-weight:700;color:var(--ink);margin-top:2px}
+.what .gc .nm,.it.gc .nm{font-size:14px;color:var(--sub)}
+.gcl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.gcl a{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:8px;font-size:13px;font-weight:600;color:var(--ink);text-decoration:none}
+.gcl a:hover{border-color:var(--ac);color:var(--ac)}
