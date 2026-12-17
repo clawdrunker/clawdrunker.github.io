@@ -1,5 +1,6 @@
 <!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="../icon-32.png"><link rel="apple-touch-icon" href="../icon-180.png">
 <title>投稿用の画像｜プライズカレンダー</title>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -21,7 +22,7 @@ p{font-size:14px;color:#7a6656}ol{font-size:14px;color:#7a6656;padding-left:1.3e
 const $=i=>document.getElementById(i);
 const q=new URLSearchParams(location.hash.slice(1)),kind=q.get('k')||'daily',text=q.get('t')||'';
 const KC={daily:['#e2561b','今日入荷'],weekly:['#1d6fd8','今週の新作'],pickup:['#7a3fd0','今注目'],hot:['#d8263a','ホット🔥']};
-let blob=null;
+let blob=null;const ICON=new Image();ICON.src='../icon-512.png';ICON.onload=()=>draw();
 function draw(){const t=text.split('\n'),[col,badge]=KC[kind]||KC.daily;
  const head=(t[0]||'').replace(/^【[^】]*】\s*/,''),items=t.filter(l=>l.startsWith('・')).map(l=>l.slice(1)),more=(t.find(l=>/^…ほか|^ほか/.test(l))||'').replace(/👇/g,'');
  const c=document.createElement('canvas');c.width=1200;c.height=675;const g=c.getContext('2d'),F='"Zen Maru Gothic","Noto Sans JP",sans-serif';
@@ -29,9 +30,9 @@ function draw(){const t=text.split('\n'),[col,badge]=KC[kind]||KC.daily;
  g.fillStyle='#fff';g.font='900 30px '+F;const bw=g.measureText(badge).width+48;g.beginPath();g.roundRect?g.roundRect(56,40,bw,64,32):g.rect(56,40,bw,64);g.fill();g.fillStyle=col;g.fillText(badge,80,84);
  const h=head.replace(/🎯|👀/g,'');g.fillStyle='#fff';let hs=48;g.font=`900 ${hs}px ${F}`;while(g.measureText(h).width>1100-bw-40&&hs>26){hs-=2;g.font=`900 ${hs}px ${F}`}g.fillText(h,56+bw+28,88+hs/3);
  const n=Math.min(items.length,more?5:6),lh=n>4?66:74;g.font=`700 ${n>4?40:46}px ${F}`;
- items.slice(0,n).forEach((l,i)=>{const y=225+i*lh;g.fillStyle=col;g.beginPath();g.arc(76,y-14,10,0,7);g.fill();g.fillStyle='#2a1a10';let s=l;while(g.measureText(s).width>1060&&s.length>2)s=s.slice(0,-2)+'…';g.fillText(s,104,y)});
+ items.slice(0,n).forEach((l,i)=>{const y=225+i*lh;g.fillStyle=col;g.beginPath();g.arc(76,y-14,10,0,7);g.fill();g.fillStyle='#2a1a10';let s=l;while(g.measureText(s).width>(i<4?860:1060)&&s.length>2)s=s.slice(0,-2)+'…';g.fillText(s,104,y)});
  if(more){g.fillStyle='#7a6656';g.font='700 30px '+F;g.fillText(more,104,225+n*lh)}
- g.fillStyle=col;g.fillRect(0,600,1200,75);g.fillStyle='#fff';g.font='900 32px '+F;g.fillText('プライズカレンダー',56,650);g.font='700 26px "Noto Sans JP",sans-serif';const u='clawdrunker.github.io';g.fillText(u,1144-g.measureText(u).width,648);
+ g.fillStyle=col;g.fillRect(0,600,1200,75);if(ICON.complete&&ICON.naturalWidth){g.save();g.beginPath();g.arc(1060,450,122,0,7);g.closePath();g.fillStyle='#fff';g.fill();g.beginPath();g.arc(1060,450,114,0,7);g.clip();g.drawImage(ICON,946,336,228,228);g.restore()}g.fillStyle='#fff';g.font='900 32px '+F;g.fillText('プライズカレンダー',56,650);g.font='700 26px "Noto Sans JP",sans-serif';const u='clawdrunker.github.io';g.fillText(u,1020-g.measureText(u).width,648);
  $('im').src=c.toDataURL('image/png');c.toBlob(b=>blob=b,'image/png')}
 (document.fonts?document.fonts.ready:Promise.resolve()).then(draw);draw();
 $('sh').addEventListener('click',async()=>{if(!blob)return;const f=new File([blob],'prize-calendar.png',{type:'image/png'});
