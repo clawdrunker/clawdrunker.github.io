@@ -1,0 +1,183 @@
+{
+const P=window.PRIZES,MK=P.makers;
+const WD='日月火水木金土';
+const normId=t=>String(t).normalize('NFKC').toLowerCase().replace(/\s+/g,'');
+const norm=normId;
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+const seenId={};
+function mkMonth(key){
+  const [y,m]=key.split('-').map(Number);
+  const first=new Date(y,m-1,1).getDay(),nd=new Date(y,m,0).getDate();
+  const rows=[];let r=[];for(let i=0;i<first;i++)r.push('');for(let d=1;d<=nd;d++){r.push(d);if(r.length===7){rows.push(r);r=[]}}
+  if(r.length){while(r.length<7)r.push('');rows.push(r)}
+  const range=w=>{const ds=(rows[w-1]||[]).filter(x=>x);return ds.length?m+'/'+ds[0]+'〜'+m+'/'+ds[ds.length-1]:''};
+  const items=P.items.filter(x=>x.m===key).map(x=>{
+    const md=x.d.match(/^(\d{1,2})\/(\d{1,2})/),day=md&&+md[1]===m?+md[2]:null,w=x.d.match(/第(\d)週/);
+    let wk=day?Math.floor((day+first-1)/7)+1:(w?+w[1]:0);if(wk>rows.length)wk=0;
+    let id=normId(x.nm);if(seenId[id])id+='@'+key;seenId[id]=1;
+    const o={id,m:key,day,wk,mk:x.mk,ti:x.ti,nm:x.nm,dl:x.dl?1:0};
+    o.date=day?x.d:(wk?range(wk)+(/頃/.test(x.d)?'頃':''):x.d.replace(/^(\d+月)/,'$1 '));
+    o.slot=day?new Date(y,m-1,day):(wk?new Date(y,m-1,Math.max(1,(wk-1)*7-first+1)):null);
+    return o});
+  return {id:key,y,m,items,rows,range,days:new Set(items.filter(o=>o.day).map(o=>o.day))};
+}
+const MONTHS=P.months.map(mkMonth);
+const ALL=MONTHS.flatMap(M=>M.items),BYID=Object.fromEntries(ALL.map(o=>[o.id,o]));
+const findItem=(m,nm)=>ALL.find(o=>o.m===m&&normId(o.nm)===normId(nm));
+const CHANGES=P.changes||[];
+const CLS={'追加':'','日付変更':'mv','延期':'mv','中止':'dn'},LBL={'追加':'NEW'};
+const LATEST={};if(CHANGES[0]&&(today-new Date(CHANGES[0].d+'T00:00:00'))<15*864e5)for(const r of CHANGES[0].list){const o=findItem(r[1],r[2]);if(o)LATEST[o.id]=r}
+const KEY='prize-cal-public-v1';
+let st={tab:'',mi:0,sel:null,q:'',only:false,view:'',chk:{},got:{},img:{},rec:{},tabs:[],hide:[],edit:false};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){for(const k of ['chk','got','img','rec'])if(s[k]&&typeof s[k]==='object')st[k]=s[k];for(const k of ['tabs','hide'])if(Array.isArray(s[k]))st[k]=s[k].filter(x=>typeof x==='string')}}catch(e){}
+const resolve=k=>{if(BYID[k])return k;const n=String(k).replace(/@\d{4}-\d{2}$/,'');return BYID[n]?n:k};
+const fix=o=>{const r={};for(const k in o)r[resolve(k)]=o[k];return r};
+st.chk=fix(st.chk);st.got=fix(st.got);st.img=fix(st.img);st.rec=fix(st.rec);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({chk:st.chk,got:st.got,img:st.img,rec:st.rec,tabs:st.tabs,hide:st.hide}))}catch(e){toast('この端末に保存できませんでした')}};
+const hid=t=>{let h=2166136261;for(const c of t){h^=c.codePointAt(0);h=Math.imul(h,16777619)>>>0}return h.toString(36)};
+const cur=MONTHS.findIndex(M=>M.y===today.getFullYear()&&M.m===today.getMonth()+1);
+st.mi=cur>=0?cur:Math.max(0,MONTHS.findIndex(M=>new Date(M.y,M.m,0)>=today));
+const fromHash=()=>{const h=location.hash.slice(1);const i=MONTHS.findIndex(M=>M.id===h);if(i>=0){st.mi=i;st.sel=defSel(MONTHS[i]);st.view='';st.only=false;st.tab=''}};
+const defSel=M=>{const up=M.items.filter(o=>o.slot&&o.slot>=today).sort((a,b)=>a.slot-b.slot)[0];if(up)return up.wk;const w=M.items.find(o=>o.wk);return w?w.wk:0};
+st.sel=defSel(MONTHS[st.mi]);fromHash();
+const $=id=>document.getElementById(id);
+let tt;function toast(m){$('toast').textContent=m;clearTimeout(tt);tt=setTimeout(()=>$('toast').textContent='',3500)}
+const STAR='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg>';
+const GOT='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const PIC='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>';
+const KINDS=['橋渡し','確率機','三本爪','二本爪','ペラ輪','Dリング','たこ焼き','オンクレ','その他'];
+const yen=n=>'¥'+Number(n).toLocaleString('ja-JP');
+const recLine=R=>{const a=[R.yen?yen(R.yen):'',R.te?R.te+'手':'',R.kind||''].filter(Boolean);return a.length?a.join('・')+'でゲット':'ゲット記録をつける'};
+function recForm(o){const R=st.rec[o.id]||{},id=esc(o.id),has=R.yen||R.te||R.kind;
+  return `<details class="rec"${has?'':' open'}><summary data-sum="${id}">${esc(recLine(R))}</summary><div class="recf">
+  <label>使った金額<span><input type="number" inputmode="numeric" min="0" step="100" data-rec="${id}" data-f="yen" value="${R.yen??''}" aria-label="使った金額（円）">円</span></label>
+  <label>手数<span><input type="number" inputmode="numeric" min="0" data-rec="${id}" data-f="te" value="${R.te??''}" aria-label="手数（回）">手</span></label>
+  <label>台の設定<select data-rec="${id}" data-f="kind"><option value="">選ぶ</option>${KINDS.map(k=>`<option${R.kind===k?' selected':''}>${k}</option>`).join('')}</select></label>
+  <label class="w">メモ<input type="text" maxlength="80" data-rec="${id}" data-f="memo" value="${esc(R.memo||'')}" placeholder="例：初期位置から縦ハメで3手"></label></div></details>`}
+const spend=()=>{let t=0,c=0;for(const k in st.got){const R=st.rec[k];if(st.chk[k]&&BYID[k]&&R&&R.yen){t+=+R.yen;c++}}return {t,c}};
+const fmt=d=>(d.getMonth()+1)+'/'+d.getDate()+'（'+WD[d.getDay()]+'）';
+const workOf=o=>o.ti.replace(/（[^）]*）/g,'').replace(/\s*(Season\s*\d+|死滅回游|[0-9]+期).*$/i,'').replace(/^(劇場版|映画)\s*/,'').trim();
+const tnorm=t=>norm(String(t).replace(/^(劇場版|映画)\s*/,'').replace(/[『』「」]/g,''));
+const titleHit=(ti,tab)=>{const a=tnorm(ti),b=tnorm(tab);return a.includes(b)||b.includes(a)};
+function learnTabs(o){const t=workOf(o);if(t&&!st.tabs.includes(t)&&!st.hide.includes(t)){st.tabs.push(t);return true}return false}
+const clean=o=>o.nm.replace(/（[^）]*）/g,'').replace(/[～~〜]/g,' ').trim();
+const XSER=['Luminasta','Grandista','GLITTER&GLAMOURS','ESPRESTO','Desktop Cute','Coreful','MOFLOCK','AMP+','AMP＋','AMP','BiCute Bunnies Figure','BiCute Dark Figure','BiCute Ribbons Figure','BiCute','ぬーどるストッパーフィギュアプラス','ぬーどるストッパーフィギュア','ぬーどるストッパー','ムチュートフィギュア','FIGURIZMα','XStellar','ハイプレミアムフィギュア','Vivitフィギュア','SOFVIMATES','Figuno','MAXIMATICPLUS','MAXIMATIC','ワールドコレクタブルフィギュア','-Relax time-','Relax time','Noir Edge Collection','VIBRATION STARS','MATCH MAKERS','BANPRESTO EVOLVE','SOLID EDGE WORKS','-THE出陣-','BATTLE RECORD COLLECTION','G×materia','BoC\'z we/n','BoC\'z','Yumemirize','BRILLIANT','GigantiX','Eternal Romance','THE AMAZING HEROES','おすわりフィギュア','28Fig','HYOKOFIG','忍界造形列伝','BLOOD OF SAIYANS','History Box','CROSS POSING','THEORAMA SOUL','Portrelic','Mometria','パッケージフィギュアコレクション','フィグライフ！','フィグライフ','Core Creature Impact','Trio-Try-iT Figure','melffy figure','XrossLinkMAX フィギュア','One-Seventh Caratフィギュア','SQフィギュア','KING OF ARTIST','#hololive IF','ポージングBIGソフビ','Pose Mateフィギュア','こーどリールフィギュア','ころふぃぎゅ','きゃらごん','プレミアムフィギュア','Fluffy Puffy'];
+const JP=/[぀-ヿ㐀-鿿]/;
+const GEN=['おおきな','ひっかけ','デスクトップ','モニタートップ','チアリーダー','ALL STARS','ミニライトセット','ゆらゆらソーラー','スケール','リアル','名馬'];
+function xq(o){
+  let s=o.nm.normalize('NFKC');
+  s=s.replace(/\([^)]*\)/g,' ').replace(/【[^】]*】/g,' ').replace(/[～~]([^～~]*)[～~]/g,(m,a)=>/ver\.?\s*$/i.test(a)?' ':' '+a+' ').replace(/\s+as\s+.*$/,' ');
+  for(const x of XSER.slice().sort((a,b)=>b.length-a.length)){const k=x.normalize('NFKC');const i=s.toLowerCase().indexOf(k.toLowerCase());if(i>=0)s=s.slice(0,i)+' '+s.slice(i+k.length)}
+  s=s.replace(/タイクレ限定|ナムコ限定|ラウンドワン限定|GiGO限定|大阪先行|再登場|Renewal|Special color ver\.?|METALLIC COLOR ver\.?|[Vv]er\.?|[Vv]ol\.?\s*\d+|\d+周年|フィギュア|Figure|figure|スペシャル|[ⅠⅡⅢⅣⅤⅥⅦⅧ]\b|[ⅠⅡⅢⅣⅤⅥⅦⅧ]/g,' ');
+  const toks=s.split(/[\s\-–]+/).map(t=>t.replace(/^[・:：!！?？&]+|[・:：!！?？&]+$/g,'')).filter(t=>t&&!/^\d+$/.test(t)&&!/^[A-Z]$/.test(t)&&!/^(I|II|III|IV|V|VI|VII|VIII|IX|X)$/.test(t));
+  const jp=toks.map(t=>t.replace(/(?<=[^\x00-\x7f])(?:I{1,3}|IV|VI{0,3}|IX|X)$/,'')).filter(t=>(t.match(/[\u3040-\u30ff\u3400-\u9fff]/g)||[]).filter(c=>!/[ッー]/.test(c)).length>=1);
+  const en=toks.flatMap(t=>t.split('・')).filter(t=>/[A-Za-z]/.test(t)&&!JP.test(t)&&!/^(I|II|III|IV|V|VI|VII|VIII|IX|X)$/.test(t));
+  let core;
+  const jq=jp.filter(t=>!GEN.includes(t)),J=jq.length?jq:jp;
+  if(J.length){const last=J[J.length-1],prev=J[J.length-2];core=(prev&&(prev+last).length<=18)?prev+' '+last:last;
+    if(en.length&&(o.ti.normalize('NFKC').includes(core)||GEN.includes(core)))core=GEN.includes(core)?en.slice(-2).join(' '):core+' '+en.slice(-2).join(' ')}
+  else core=en.slice(-3).join(' ');
+  const wt=o.ti.normalize('NFKC').replace(/^(劇場版|映画)\s*/,'').replace(/\([^)]*\)/g,'').split(/-/)[0].trim().split(/\s+/);let wi=0;while(wi<wt.length-1&&!JP.test(wt[wi]))wi++;let w=wt.slice(0,wi+1).join(' ');w=w.replace(/シリーズ$/,'');if(w.includes(' '))w='"'+w+'"';
+  if(!core||core.replace(/[^\p{L}\p{N}]/gu,'').length<=3||GEN.includes(core)){core=(w&&!core.includes(w)?w+' ':'')+(core||'')}
+  return core.trim()+' (重心 OR #重心情報)';
+}
+function links(o){const k=encodeURIComponent(clean(o));
+  return `<a class="lk" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(o.nm.replace(/（[^）]*）/g,'')+' '+o.ti+' プライズ')}" target="_blank" rel="noopener">画像 ↗</a><a class="lk" href="https://jp.mercari.com/search?keyword=${k}&status=sold_out%7Ctrading" target="_blank" rel="noopener">メルカリ相場 ↗</a><a class="lk" href="https://auctions.yahoo.co.jp/closedsearch/closedsearch?p=${k}" target="_blank" rel="noopener">ヤフオク落札 ↗</a><a class="lk" href="https://www.suruga-ya.jp/search?search_word=${k}" target="_blank" rel="noopener">駿河屋 ↗</a><a class="lk" href="https://x.com/search?q=${encodeURIComponent(xq(o))}&f=live" target="_blank" rel="noopener" title="${esc(xq(o))}">Xで重心 ↗</a>`}
+function card(o,chg){
+  const L=chg||LATEST[o.id],on=!!st.chk[o.id],got=on&&!!st.got[o.id],im=st.img[o.id];
+  return `<div class="card${got?' gotc':''}"><label class="img" title="画像を選ぶ">${im?`<img src="${esc(im)}" alt="">`:PIC+'<span>画像を追加</span>'}<input type="file" accept="image/*" data-img="${esc(o.id)}" aria-label="${esc(o.nm)}の画像を選ぶ"></label>
+  <div class="body"><div class="tags">${got?'<span class="nb gt">ゲット済み</span>':''}${L?`<span class="nb ${CLS[L[0]]||''}">${esc(LBL[L[0]]||L[0])}</span>`:''}<span class="mk">${esc(MK[o.mk]||o.mk)}</span>${o.dl?'<span class="dl">延期の可能性</span>':''}</div>
+  <div class="ti">${esc(o.ti)}</div><div class="nm">${esc(o.nm)}</div><div class="dt">入荷 ${esc(o.date)}</div>${chg&&chg[0]!=='追加'?`<div class="chg">${esc(chg[0])}：${esc(chg[5])}</div>`:''}${got?recForm(o):''}<div class="lks">${links(o)}</div></div>
+  <div class="acts"><button class="star" data-star="${esc(o.id)}" aria-pressed="${on}" aria-label="お気に入り">${STAR}</button>${on?`<button class="star gotb" data-got="${esc(o.id)}" aria-pressed="${got}" aria-label="ゲットした">${GOT}</button>`:''}</div></div>`;
+}
+function render(){
+  const M=MONTHS[st.mi],n=Object.keys(st.chk).filter(k=>BYID[k]).length;
+  $('months').innerHTML=MONTHS.map((X,i)=>`<button class="mon" data-mi="${i}" aria-pressed="${i===st.mi}">${X.y===today.getFullYear()?'':X.y+'年'}${X.m}月<span>${X.items.length}件</span></button>`).join('');
+  $('ttl').textContent=M.y+'年'+M.m+'月';
+  $('total').textContent='新作プライズ 全'+M.items.length+'件';
+  const ng=Object.keys(st.got).filter(k=>st.chk[k]&&BYID[k]).length;{const sp=spend();$('cnt').textContent='★ '+n+'件 · ✓ゲット '+ng+'件'+(sp.c?' · 計'+yen(sp.t)+'（平均'+yen(Math.round(sp.t/sp.c))+'）':'')}
+  const up=ALL.filter(o=>o.slot&&o.slot>=today).sort((a,b)=>a.slot-b.slot)[0];
+  if(up){
+    const same=ALL.filter(o=>o.slot&&+o.slot===+up.slot&&(o.day?1:0)===(up.day?1:0));
+    const days=Math.round((up.slot-today)/864e5),c=same.filter(o=>st.chk[o.id]&&!st.got[o.id]).length;
+    const kick=up.day?(days===0?'今日入荷':days===1?'明日入荷':'次の入荷まであと'+days+'日'):(days<=0?'今週入荷':'次の入荷まであと'+days+'日');
+    const t=up.day?fmt(up.slot)+' · '+same.length+'件':up.date+'（第'+up.wk+'週）· '+same.length+'件';
+    $('banner').innerHTML=`<div><small>${kick}</small><b>${esc(t)}</b></div><span class="pill">お気に入り ${c}件</span>`;
+  }else $('banner').innerHTML=`<div><small>日付が決まっている入荷は終了</small><b>未定の商品を確認</b></div><span class="pill">★ ${n}件</span>`;
+  const hi=(!st.q&&!st.only&&!st.tab&&st.view!=='upd'&&st.sel)?st.sel-1:-1,isCur=M.y===today.getFullYear()&&M.m===today.getMonth()+1;
+  $('cal').innerHTML='<div class="row h">'+[...WD].map((w,j)=>`<div class="${j===0?'su':j===6?'sa':''}">${w}</div>`).join('')+'</div>'+M.rows.map((r,i)=>`<div class="row${i===hi?' on':''}" data-row="${i+1}">${r.map((x,j)=>{const c=[j===0?'su':j===6?'sa':'',M.days.has(x)?'has':'',isCur&&x===today.getDate()?'td':''].join(' ');return`<div class="${c}">${x}</div>`}).join('')}</div>`).join('');
+  const wks=[...new Set(M.items.map(o=>o.wk))].sort((a,b)=>(a||9)-(b||9));
+  const nU=CHANGES[0]?CHANGES[0].list.length:0;
+  $('chips').innerHTML=`<button class="chip" data-upd aria-pressed="${st.view==='upd'}">更新情報<span>${nU}</span></button><button class="chip" data-only aria-pressed="${st.only&&st.view!=='upd'}">★ お気に入り<span>${n}</span></button>`+wks.map(w=>`<button class="chip" data-week="${w}" aria-pressed="${!st.q&&!st.only&&!st.tab&&st.view!=='upd'&&st.sel===w}">${w?'第'+w+'週':'時期のみ・未定'}<span>${M.items.filter(o=>o.wk===w).length}</span>${(c=>c?`<b class="ck">★${c}</b>`:'')(M.items.filter(o=>o.wk===w&&st.chk[o.id]&&!st.got[o.id]).length)}</button>`).join('');
+  {const fav=Object.keys(st.chk).map(k=>BYID[k]).filter(Boolean);
+  const cnt=t=>fav.filter(o=>titleHit(o.ti,t)).length;
+  const tabs=st.tabs.slice().sort((a,b)=>cnt(b)-cnt(a));
+  $('tabsBox').innerHTML=tabs.length?`<div class="hd"><span>よく取る作品</span><button class="ed" data-edit>${st.edit?'完了':'編集'}</button></div><div class="chips">${tabs.map(t=>`<button class="tab" data-tab="${esc(t)}" aria-pressed="${!st.edit&&st.tab===t}">${st.edit?'<span class="x" aria-hidden="true">×</span>':''}${esc(t)}<small>${ALL.filter(o=>titleHit(o.ti,t)).length}</small></button>`).join('')}</div>`:'';}
+  if(st.view==='upd'){
+    let h='<div class="sec">更新情報</div>';
+    if(!CHANGES.length)h+='<div class="empty">まだ更新はありません。毎週日曜の夜に、追加・日付変更・延期をここにまとめます。</div>';
+    for(const c of CHANGES){
+      const cnt={};c.list.forEach(r=>cnt[r[0]]=(cnt[r[0]]||0)+1);
+      h+=`<div class="sec ac">${esc(c.d)} 更新 · ${Object.entries(cnt).map(([k,v])=>esc(k)+v+'件').join('・')}</div>`;
+      for(const r of c.list){const o=findItem(r[1],r[2]);
+        h+=o?card(o,r):`<div class="urow"><div class="tags"><span class="nb ${CLS[r[0]]||''}">${esc(LBL[r[0]]||r[0])}</span><span class="mk">${esc(MK[r[4]]||r[4])}</span></div><div class="ti">${esc(r[3])}</div><div class="nm">${esc(r[2])}</div><div class="chg">${esc(r[0])}：${esc(r[5])}</div></div>`}
+    }
+    $('list').innerHTML=h;return;
+  }
+  const nq=norm(st.q);
+  const pool=(st.only||nq||st.tab)?ALL:M.items;
+  const list=pool.filter(o=>{if(st.only&&!st.chk[o.id])return false;if(st.tab&&!titleHit(o.ti,st.tab))return false;if(st.tab&&!nq)return true;if(nq)return norm((MK[o.mk]||'')+o.ti+o.nm).includes(nq);return st.only||o.wk===st.sel});
+  const key=o=>o.slot?+o.slot:9e15;list.sort((a,b)=>key(a)-key(b));
+  const ck=list.filter(o=>st.chk[o.id]&&!st.got[o.id]),gt=list.filter(o=>st.chk[o.id]&&st.got[o.id]),ot=list.filter(o=>!st.chk[o.id]);
+  const label=st.tab?'「'+st.tab+'」（全月）':st.only?'★を付けた商品（全月）':nq?'検索結果（全月）':(st.sel?M.m+'月第'+st.sel+'週 '+M.range(st.sel):M.m+'月 時期のみ・未定');
+  let h=`<div class="sec">${esc(label)} · ${list.length}件</div>`;
+  if(!list.length)h+=`<div class="empty">${st.only&&!nq?'気になる商品の☆を押すと、ここに並びます。':'「'+esc(st.q)+'」に一致する商品はありません'}</div>`;
+  if(ck.length)h+='<div class="sec ac">★ お気に入り（未ゲット）</div>'+ck.map(o=>card(o)).join('');
+  if(gt.length)h+='<div class="sec ok">✓ ゲット済み</div>'+gt.map(o=>card(o)).join('');
+  if((ck.length||gt.length)&&ot.length)h+='<div class="sec mut">その他</div>';
+  h+=ot.map(o=>card(o)).join('');
+  $('list').innerHTML=h;
+}
+$('months').addEventListener('click',e=>{const b=e.target.closest('[data-mi]');if(!b)return;st.mi=+b.dataset.mi;st.view='';st.tab='';st.sel=defSel(MONTHS[st.mi]);st.only=false;st.q='';$('q').value='';try{history.replaceState(null,'','#'+MONTHS[st.mi].id)}catch(e){}render()});
+window.addEventListener('hashchange',()=>{fromHash();render()});
+$('cal').addEventListener('click',e=>{const r=e.target.closest('[data-row]');if(!r)return;const w=+r.dataset.row;if(!MONTHS[st.mi].items.some(o=>o.wk===w))return;st.sel=w;st.view='';st.only=false;st.tab='';st.q='';$('q').value='';render()});
+$('tabsBox').addEventListener('click',e=>{
+  if(e.target.closest('[data-edit]')){st.edit=!st.edit;render();return}
+  const b=e.target.closest('[data-tab]');if(!b)return;const t=b.dataset.tab;
+  if(st.edit){st.tabs=st.tabs.filter(x=>x!==t);if(!st.hide.includes(t))st.hide.push(t);save();render();return}
+  st.view='';st.only=false;st.q='';$('q').value='';st.tab=st.tab===t?'':t;render()});
+$('q').addEventListener('input',e=>{st.q=e.target.value;st.view='';st.tab='';render()});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.tab='';
+  if(b.hasAttribute('data-upd')){st.view=st.view==='upd'?'':'upd';st.only=false;st.q='';$('q').value=''}
+  else if(b.hasAttribute('data-only')){st.only=!st.only;st.view=''}else{st.view='';st.sel=+b.dataset.week;st.only=false;st.q='';$('q').value=''}
+  render()});
+$('list').addEventListener('click',e=>{const g=e.target.closest('[data-got]');if(g){const i=g.dataset.got;if(st.got[i])delete st.got[i];else st.got[i]=1;save();render();toast(st.got[i]?'ゲットおめでとう！金額や手数も残せます':'ゲット済みを外しました');return}
+  const b=e.target.closest('[data-star]');if(!b)return;const i=b.dataset.star;
+  if(st.chk[i]){delete st.chk[i];delete st.got[i]}else{st.chk[i]=1;if(BYID[i]&&learnTabs(BYID[i]))toast('「'+workOf(BYID[i])+'」をよく取る作品に追加しました')}save();render()});
+$('list').addEventListener('change',e=>{const t=e.target;if(t.dataset.rec){const id=t.dataset.rec,f=t.dataset.f;const R=st.rec[id]||(st.rec[id]={});
+  let v=t.value.trim();if(f==='yen'||f==='te'){v=v===''?'':Math.max(0,Math.round(+v)||0)}if(v===''||v===0&&f==='te')delete R[f];else R[f]=v;
+  if(!Object.keys(R).length)delete st.rec[id];save();const sm=document.querySelector('[data-sum="'+CSS.escape(id)+'"]');if(sm)sm.textContent=recLine(st.rec[id]||{});
+  const n=Object.keys(st.chk).filter(k=>BYID[k]).length,ng=Object.keys(st.got).filter(k=>st.chk[k]&&BYID[k]).length,sp=spend();$('cnt').textContent='★ '+n+'件 · ✓ゲット '+ng+'件'+(sp.c?' · 計'+yen(sp.t)+'（平均'+yen(Math.round(sp.t/sp.c))+'）':'');return}
+  const f=e.target.files&&e.target.files[0];if(!f)return;const i=e.target.dataset.img;
+  const url=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{const S=200,c=document.createElement('canvas'),r=Math.max(S/im.width,S/im.height),w=im.width*r,h=im.height*r;
+    c.width=S;c.height=S;c.getContext('2d').drawImage(im,(S-w)/2,(S-h)/2,w,h);URL.revokeObjectURL(url);
+    st.img[i]=c.toDataURL('image/jpeg',.75);save();render()};
+  im.onerror=()=>toast('この画像は読み込めませんでした');im.src=url});
+const favs=()=>Object.keys(st.chk).filter(k=>BYID[k]&&!st.got[k]).sort((a,b)=>(BYID[a].slot||9e15)-(BYID[b].slot||9e15));
+$('copy').addEventListener('click',async()=>{const ids=favs();if(!ids.length){toast('☆を付けた商品がまだありません');return}
+  const txt='【プライズ 入荷メモ】\n'+ids.map(k=>{const o=BYID[k];return `・${o.date}｜${MK[o.mk]}｜${o.ti}｜${o.nm}`}).join('\n');
+  try{await navigator.clipboard.writeText(txt);toast(ids.length+'件をコピーしました')}catch(e){toast('コピーできませんでした')}});
+$('ics').addEventListener('click',()=>{const ids=favs().filter(k=>BYID[k].slot);if(!ids.length){toast('日付か週が決まっている★の商品がありません');return}
+  const pad=n=>String(n).padStart(2,'0'),f=d=>d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate()),ie=t=>String(t).replace(/[\\;,]/g,c=>'\\'+c).replace(/\n/g,'\\n');
+  const ev=ids.map(k=>{const o=BYID[k],e=new Date(o.slot);e.setDate(e.getDate()+(o.day?1:7-o.slot.getDay()));
+    return ['BEGIN:VEVENT','UID:'+hid(k)+'@prize-calendar','DTSTAMP:'+f(today)+'T000000Z','DTSTART;VALUE=DATE:'+f(o.slot),'DTEND;VALUE=DATE:'+f(e),'SUMMARY:'+ie('入荷 '+o.nm),'DESCRIPTION:'+ie((MK[o.mk]||'')+' / '+o.ti+' / '+o.date+(o.day?'':'（週の目安）')),'END:VEVENT'].join('\r\n')});
+  const body=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//prize-calendar//JA','CALSCALE:GREGORIAN',...ev,'END:VCALENDAR'].join('\r\n');
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type:'text/calendar'}));a.download='prize-favorites.ics';document.body.appendChild(a);a.click();a.remove();toast(ids.length+'件をカレンダー用ファイルにしました')}catch(e){toast('ファイルを作れませんでした')}});
+$('clear').addEventListener('click',()=>{if(!Object.keys(st.chk).length)return;const b=$('clear');
+  if(b.dataset.c){st.chk={};st.got={};save();render();b.textContent='★をすべて外す';delete b.dataset.c;toast('★を外しました')}
+  else{b.dataset.c=1;b.textContent='もう一度押すと全解除';setTimeout(()=>{b.textContent='★をすべて外す';delete b.dataset.c},3000)}});
+for(const k in st.chk)if(BYID[k])learnTabs(BYID[k]);
+render();
+}
