@@ -183,3 +183,7 @@ li.gc[hidden]{display:none}
 .near .nd{font-weight:700;color:var(--ac)}.near .nw{font-size:12px;color:var(--sub);margin-left:6px}
 .near .it.gc{grid-template-columns:64px minmax(0,1fr)}
 .near .nmore{margin-top:8px}
+.beta{display:inline-block;margin-left:6px;font:700 11px/1 "Noto Sans JP",sans-serif;color:var(--acInk);background:var(--ac);padding:3px 6px;border-radius:6px;vertical-align:3px}
+.betabar{font-size:12px;color:var(--sub);text-align:center;padding:6px 12px;background:var(--chip)}
+.betabar a{color:var(--ac)}
+.savenote{margin:10px 0 0;font-size:12px}
