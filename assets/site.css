@@ -178,3 +178,8 @@ li.gc[hidden]{display:none}
 .gcw a{display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:999px;font-size:13px;font-weight:600;color:var(--ink);text-decoration:none;background:var(--card)}
 .gcw a span{font-size:12px;color:var(--sub);font-weight:500}
 .gcw a:hover{border-color:var(--ac);color:var(--ac)}
+.near{margin:22px 0}.nctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.nctl select{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 14px "Noto Sans JP",sans-serif;padding:0 10px}
+.near .nd{font-weight:700;color:var(--ac)}.near .nw{font-size:12px;color:var(--sub);margin-left:6px}
+.near .it.gc{grid-template-columns:64px minmax(0,1fr)}
+.near .nmore{margin-top:8px}
