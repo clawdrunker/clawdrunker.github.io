@@ -142,3 +142,33 @@ main p a,.note a{color:var(--ac)}
 .gcl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .gcl a{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:8px;font-size:13px;font-weight:600;color:var(--ink);text-decoration:none}
 .gcl a:hover{border-color:var(--ac);color:var(--ac)}
+/* 掲示板 */
+#bbsToast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;max-width:90vw}
+#bbsToast.on{opacity:1}
+.bnew{margin:14px 0}.bnew>summary{list-style:none;display:inline-flex}.bnew>summary::-webkit-details-marker{display:none}.bnew[open]>summary{margin-bottom:10px}
+.bf{display:grid;gap:10px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--card);margin:10px 0}
+.bf label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--sub)}
+.bf label.bag{display:block;font-weight:500}
+.bf input[type=text],.bf textarea,.bf select{font:400 16px "Noto Sans JP",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;box-sizing:border-box}
+.bf textarea{resize:vertical;min-height:110px}
+.bf .btn{justify-self:start}
+.bfl{display:block;font-size:13px;font-weight:600;color:var(--sub);margin-bottom:4px}
+.bch{display:flex;flex-wrap:wrap;gap:6px}.bch .chip{height:36px;font-size:13px}
+.bls{display:grid;gap:8px;margin:12px 0}
+.bli{display:block;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);text-decoration:none;color:var(--ink)}
+.bli:hover{border-color:var(--ac)}
+.blt{font-weight:700;font-size:15px}.blb{font-size:13px;color:var(--sub);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bm{font-size:12px;color:var(--sub);margin-top:4px}.bm b{color:var(--ink);font-weight:600}
+.qs{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--tint);color:var(--ac);margin-right:6px;vertical-align:2px}.qs.ok{background:var(--chip);color:var(--sub)}
+.bp{padding:12px 0;border-bottom:1px solid var(--line)}
+.bt1{margin-bottom:4px}
+.bb{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:8px;font-size:15px;line-height:1.7}
+.btg{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.btg span{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--chip);color:var(--ink)}
+.ba{display:flex;gap:6px;margin-top:8px}
+.bl{font:500 12px "Noto Sans JP",sans-serif;color:var(--sub);background:none;border:1px solid var(--line);border-radius:999px;padding:4px 10px;cursor:pointer;min-height:30px}
+.bl.on{color:var(--ac);border-color:var(--ac)}
+.brs{margin:4px 0 8px}
+.btp{margin-top:8px}.btp>summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--ac);padding:6px 0}
+.btp .bf{margin-top:6px}
+.brc{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px;font-size:14px}.brc small{color:var(--sub)}.brc .mk{font-size:11px}
+.ul{padding-left:1.2em;line-height:1.8}
