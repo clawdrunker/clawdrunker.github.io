@@ -12,10 +12,10 @@ img{display:block;width:100%;border-radius:12px;border:1px solid #ecdccf;-webkit
 .bt .pri{background:#e2561b;border-color:#e2561b;color:#fff}
 p{font-size:14px;color:#7a6656}ol{font-size:14px;color:#7a6656;padding-left:1.3em}
 </style></head><body><main>
-<h1>投稿用の画像</h1>
+<h1>Xに投稿する</h1>
 <img id="im" alt="投稿に付ける画像">
-<div class="bt"><button class="pri" id="sh" type="button">画像を保存する</button><button id="cp" type="button">投稿文をコピー</button></div>
-<ol><li>「画像を保存する」を押し、出てきたメニューで「画像を保存」を選ぶと写真に保存されます（Xのアプリを選ぶと、画像付きで投稿画面が開きます）。</li><li>Xの投稿画面で写真を追加し、「投稿文をコピー」した文を貼り付けて投稿します。</li></ol>
+<div class="bt"><button class="pri" id="px" type="button">画像と文をXに送る</button><button id="sh" type="button">画像だけ保存する</button><button id="cp" type="button">投稿文をコピー</button></div><p id="msg" role="status"></p>
+<ol><li>「画像と文をXに送る」を押します（投稿文は自動でコピーされます）。</li><li>出てきたメニューで <b>X</b> を選ぶと、画像が付いた投稿画面が開きます。</li><li>文が入っていなければ、入力欄を長押しして「ペースト」。あとは「ポストする」を押すだけです。</li></ol>
 <p>うまくいかないときは、画像を長押しして「"写真"に保存」を選んでください。</p>
 </main>
 <script>{
@@ -35,6 +35,13 @@ function draw(){const t=text.split('\n'),[col,badge]=KC[kind]||KC.daily;
  g.fillStyle=col;g.fillRect(0,600,1200,75);if(ICON.complete&&ICON.naturalWidth){g.save();g.beginPath();g.arc(1060,450,122,0,7);g.closePath();g.fillStyle='#fff';g.fill();g.beginPath();g.arc(1060,450,114,0,7);g.clip();g.drawImage(ICON,946,336,228,228);g.restore()}g.fillStyle='#fff';g.font='900 32px '+F;g.fillText('プライズカレンダー',56,650);g.font='700 26px "Noto Sans JP",sans-serif';const u='clawdrunker.github.io';g.fillText(u,1020-g.measureText(u).width,648);
  $('im').src=c.toDataURL('image/png');c.toBlob(b=>blob=b,'image/png')}
 (document.fonts?document.fonts.ready:Promise.resolve()).then(draw);draw();
+$('px').addEventListener('click',async()=>{if(!blob){$('msg').textContent='画像を準備中です。もう一度押してください';return}
+ const f=new File([blob],'prize-calendar.png',{type:'image/png'});
+ try{await navigator.clipboard.writeText(text)}catch(e){}
+ const d={files:[f],text};
+ try{if(navigator.canShare&&navigator.canShare(d)){await navigator.share(d);return}if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name==='AbortError')return}
+ $('msg').textContent='この端末では画像付きで送れませんでした。「画像だけ保存する」で保存し、下のリンクからXを開いて画像を付けてください。';
+ const a=document.createElement('a');a.href='https://x.com/intent/post?text='+encodeURIComponent(text);a.textContent='Xの投稿画面を開く（文だけ入ります）';a.rel='noopener';$('msg').after(a)});
 $('sh').addEventListener('click',async()=>{if(!blob)return;const f=new File([blob],'prize-calendar.png',{type:'image/png'});
  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name==='AbortError')return}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='prize-calendar.png';document.body.appendChild(a);a.click();a.remove()});
