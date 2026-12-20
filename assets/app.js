@@ -181,6 +181,14 @@ $('list').addEventListener('change',e=>{const t=e.target;if(t.dataset.rec){const
     st.img[i]=c.toDataURL('image/jpeg',.75);save();render()};
   im.onerror=()=>toast('この画像は読み込めませんでした');im.src=url});
 const favs=()=>Object.keys(st.chk).filter(k=>BYID[k]&&!st.got[k]).sort((a,b)=>(BYID[a].slot||9e15)-(BYID[b].slot||9e15));
+$("send").addEventListener("click",async()=>{
+  const c=Object.keys(st.chk).filter(k=>BYID[k]);if(!c.length){toast("★を付けた商品がまだありません");return}
+  const g=c.filter(k=>st.got[k]);
+  const url=location.origin+location.pathname.replace(/[^/]*$/,"")+"#import=c."+c.map(hid).join(".")+(g.length?"~g."+g.map(hid).join("."):"");
+  const text="プライズカレンダーの★"+c.length+"件を引き継ぐリンクです。移したい端末でこのリンクを開いてください。";
+  if(navigator.share){try{await navigator.share({title:"★の引き継ぎ",text,url});return}catch(e){if(e&&e.name==="AbortError")return}}
+  try{await navigator.clipboard.writeText(url);toast("リンクをコピーしました。移したい端末で開いてください")}catch(e){prompt("このリンクをコピーして、移したい端末で開いてください",url)}
+});
 $('copy').addEventListener('click',async()=>{const ids=favs();if(!ids.length){toast('☆を付けた商品がまだありません');return}
   const txt='【プライズ 入荷メモ】\n'+ids.map(k=>{const o=BYID[k];return `・${o.date}｜${MK[o.mk]}｜${o.ti}｜${o.nm}`}).join('\n');
   try{await navigator.clipboard.writeText(txt);toast(ids.length+'件をコピーしました')}catch(e){toast('コピーできませんでした')}});
