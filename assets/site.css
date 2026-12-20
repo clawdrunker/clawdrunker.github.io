@@ -197,3 +197,7 @@ li.gc[hidden]{display:none}
 .shops{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}.shop{background:var(--card,#fff);border-radius:12px;padding:12px 14px}.shop h3{margin:0 0 6px;font-size:16px}.shop dl{margin:0 0 10px;font-size:13px}.shop dt{font-weight:700;color:var(--sub);font-size:11px;margin-top:6px}.shop dd{margin:2px 0 0}
 .kl{padding-left:1.2em}.kl li{margin:6px 0}
 .re{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#e8f1ff;color:#1d5fbf;margin-left:4px}
+.gtab{width:100%;margin-top:4px}.gtab summary{cursor:pointer;font-weight:700;padding:6px 0}.gtab .kt table{min-width:640px}.gtab .btn{margin-top:8px}
+.lim{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;margin-left:4px;border:1px solid}
+.c-taito{background:#ffe8e8;color:#c4161c;border-color:#f3b3b5}.c-gigo{background:#e6f0ff;color:#0b4fb3;border-color:#aecbf5}.c-namco{background:#fff6d6;color:#6b4a00;border-color:#ecd789}.c-r1{background:#fff0e6;color:#b4460a;border-color:#f3c2a0}.c-on{background:#efe9ff;color:#5532b3;border-color:#cfc1f5}.c-pre{background:#eef3ee;color:#2f6b3a;border-color:#bcd6c1}
+.mk.chb{border:1px solid}.chl .mk{margin:2px 2px 0 0}
