@@ -41,6 +41,17 @@ st.mi=cur>=0?cur:Math.max(0,MONTHS.findIndex(M=>new Date(M.y,M.m,0)>=today));
 const fromHash=()=>{const h=location.hash.slice(1);const i=MONTHS.findIndex(M=>M.id===h);if(i>=0){st.mi=i;st.sel=defSel(MONTHS[i]);st.view='';st.only=false;st.tab=''}};
 const defSel=M=>{const up=M.items.filter(o=>o.slot&&o.slot>=today).sort((a,b)=>a.slot-b.slot)[0];if(up)return up.wk;const w=M.items.find(o=>o.wk);return w?w.wk:0};
 st.sel=defSel(MONTHS[st.mi]);fromHash();
+// ★の引き継ぎ：#import=c.<ID>.<ID>…~g.<ID>… のリンクで開くと、お気に入りを今の★に足し合わせる（データはリンクの中だけ。どこにも送らない）
+(()=>{const m=location.hash.match(/^#import=([0-9a-z.~cg]+)$/);if(!m)return;
+  const H={};for(const o of ALL)H[hid(o.id)]=o.id;
+  const part=p=>((m[1].split("~").find(x=>x.startsWith(p+"."))||"").split(".").slice(1)).map(h=>H[h]).filter(Boolean);
+  const c=part("c"),g=part("g");
+  if(!c.length)setTimeout(()=>toast("引き継ぎのリンクを読み込めませんでした"),300);
+  else if(confirm("お気に入り"+c.length+"件（うちゲット済み"+g.length+"件）を取り込みますか？\n今付いている★は消えずに、足し合わせます。")){
+    for(const k of c)st.chk[k]=1;for(const k of g)st.got[k]=1;
+    save();st.only=true;setTimeout(()=>toast(c.length+"件のお気に入りを取り込みました"),300)}
+  history.replaceState(null,"",location.pathname+location.search)})();
+
 const $=id=>document.getElementById(id);
 let tt;function toast(m){$('toast').textContent=m;clearTimeout(tt);tt=setTimeout(()=>$('toast').textContent='',3500)}
 const STAR='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg>';
