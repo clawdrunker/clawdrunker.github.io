@@ -16,7 +16,7 @@ function mkMonth(key){
     const md=x.d.match(/^(\d{1,2})\/(\d{1,2})/),day=md&&+md[1]===m?+md[2]:null,w=x.d.match(/第(\d)週/);
     let wk=day?Math.floor((day+first-1)/7)+1:(w?+w[1]:0);if(wk>rows.length)wk=0;
     let id=normId(x.nm);if(seenId[id])id+='@'+key;seenId[id]=1;
-    const o={id,m:key,day,wk,mk:x.mk,ti:x.ti,nm:x.nm,dl:x.dl?1:0,ty:x.ty||'フィギュア',pi:x.pi||'',ps:x.ps||'',pn:x.pn||''};
+    const o={id,m:key,day,wk,mk:x.mk,ti:x.ti,nm:x.nm,dl:x.dl?1:0,ty:x.ty||'フィギュア',re:x.re||'',pi:x.pi||'',ps:x.ps||'',pn:x.pn||''};
     o.date=day?x.d:(wk?range(wk)+(/頃/.test(x.d)?'頃':''):x.d.replace(/^(\d+月)/,'$1 '));
     o.slot=day?new Date(y,m-1,day):(wk?new Date(y,m-1,Math.max(1,(wk-1)*7-first+1)):null);
     return o});
@@ -99,7 +99,7 @@ function links(o){const k=encodeURIComponent(clean(o));
 function card(o,chg){
   const L=chg||LATEST[o.id],on=!!st.chk[o.id],got=on&&!!st.got[o.id],im=st.img[o.id];
   return `<div class="card${got?' gotc':''}">${!im&&o.pi?`<div class="imgw"><a class="img off" href="${esc(o.ps)}" target="_blank" rel="noopener" title="公式の商品ページを開く"><img src="${esc(o.pi)}" alt="${esc(o.nm)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.imgw').classList.add('ng')"></a><a class="src" href="${esc(o.ps)}" target="_blank" rel="noopener">出典：${esc(o.pn)}</a></div>`:`<label class="img" title="画像を選ぶ">${im?`<img src="${esc(im)}" alt="">`:PIC+'<span>画像を追加</span>'}<input type="file" accept="image/*" data-img="${esc(o.id)}" aria-label="${esc(o.nm)}の画像を選ぶ"></label>`}
-  <div class="body"><div class="tags">${got?'<span class="nb gt">ゲット済み</span>':''}${L?`<span class="nb ${CLS[L[0]]||''}">${esc(LBL[L[0]]||L[0])}</span>`:''}<span class="mk">${esc(MK[o.mk]||o.mk)}</span><span class="ty">${esc(o.ty)}</span>${o.dl?'<span class="dl">延期の可能性</span>':''}</div>
+  <div class="body"><div class="tags">${got?'<span class="nb gt">ゲット済み</span>':''}${L?`<span class="nb ${CLS[L[0]]||''}">${esc(LBL[L[0]]||L[0])}</span>`:''}<span class="mk">${esc(MK[o.mk]||o.mk)}</span><span class="ty">${esc(o.ty)}</span>${o.re?`<span class="re">${esc(o.re)}</span>`:''}${o.dl?'<span class="dl">延期の可能性</span>':''}</div>
   <div class="ti">${esc(o.ti)}</div><div class="nm">${esc(o.nm)}</div><div class="dt">入荷 ${esc(o.date)}</div>${chg&&chg[0]!=='追加'?`<div class="chg">${esc(chg[0])}：${esc(chg[5])}</div>`:''}${got?recForm(o):''}<div class="lks">${links(o)}</div></div>
   <div class="acts"><button class="star" data-star="${esc(o.id)}" aria-pressed="${on}" aria-label="お気に入り">${STAR}</button>${on?`<button class="star gotb" data-got="${esc(o.id)}" aria-pressed="${got}" aria-label="ゲットした">${GOT}</button>`:''}</div></div>`;
 }
@@ -138,14 +138,14 @@ function render(){
     }
     $('list').innerHTML=h;return;
   }
-  {const TY=['フィギュア','ぬいぐるみ','ソフビ','マスコット','雑貨'].filter(t=>ALL.some(o=>o.ty===t));if(st.ty&&!TY.includes(st.ty))st.ty='';
-  $('tyBox').innerHTML=TY.length>1?`<div class="chips tys" role="group" aria-label="種類で絞り込む"><span class="tyl">種類</span>${['',...TY].map(t=>`<button class="chip" data-ty="${esc(t)}" aria-pressed="${st.ty===t}">${t||'すべて'}</button>`).join('')}</div>`:''}
+  {const TY=['フィギュア','ぬいぐるみ','ソフビ','マスコット','雑貨'].filter(t=>ALL.some(o=>o.ty===t));const nRe=ALL.filter(o=>o.re).length;if(nRe)TY.push('再販');if(st.ty&&!TY.includes(st.ty))st.ty='';
+  $('tyBox').innerHTML=TY.length>1?`<div class="chips tys" role="group" aria-label="種類で絞り込む"><span class="tyl">種類</span>${['',...TY].map(t=>`<button class="chip" data-ty="${esc(t)}" aria-pressed="${st.ty===t}">${t==='再販'?'再販・再登場（'+nRe+'）':t||'すべて'}</button>`).join('')}</div>`:''}
   const nq=norm(st.q);
-  const pool=(st.only||nq||st.tab)?ALL:M.items;
-  const list=pool.filter(o=>{if(st.ty&&o.ty!==st.ty)return false;if(st.only&&!st.chk[o.id])return false;if(window.FAVPAGE&&st.gonly&&!st.got[o.id])return false;if(st.tab&&!titleHit(o.ti,st.tab))return false;if(st.tab&&!nq)return true;if(nq)return norm((MK[o.mk]||'')+o.ti+o.nm).includes(nq);return st.only||o.wk===st.sel});
+  const pool=(st.only||nq||st.tab||st.ty==='再販')?ALL:M.items;
+  const list=pool.filter(o=>{if(st.ty==='再販'){if(!o.re)return false}else if(st.ty&&o.ty!==st.ty)return false;if(st.only&&!st.chk[o.id])return false;if(window.FAVPAGE&&st.gonly&&!st.got[o.id])return false;if(st.tab&&!titleHit(o.ti,st.tab))return false;if(st.tab&&!nq)return true;if(st.ty==='再販'&&!nq)return true;if(nq)return norm((MK[o.mk]||'')+o.ti+o.nm).includes(nq);return st.only||o.wk===st.sel});
   const key=o=>o.slot?+o.slot:9e15;list.sort((a,b)=>key(a)-key(b));
   const ck=list.filter(o=>st.chk[o.id]&&!st.got[o.id]),gt=list.filter(o=>st.chk[o.id]&&st.got[o.id]),ot=list.filter(o=>!st.chk[o.id]);
-  const label=st.tab?'「'+st.tab+'」（全月）':st.only?'★を付けた商品（全月）':nq?'検索結果（全月）':(st.sel?M.m+'月第'+st.sel+'週 '+M.range(st.sel):M.m+'月 時期のみ・未定');
+  const label=st.ty==='再販'&&!st.tab&&!st.only&&!nq?'再販・再登場（全月）':st.tab?'「'+st.tab+'」（全月）':st.only?'★を付けた商品（全月）':nq?'検索結果（全月）':(st.sel?M.m+'月第'+st.sel+'週 '+M.range(st.sel):M.m+'月 時期のみ・未定');
   let h=`<div class="sec">${esc(label)} · ${list.length}件</div>`;
   if(!list.length)h+=`<div class="empty">${window.FAVPAGE&&st.gonly?'ゲット済みの商品はまだありません。':st.only&&!nq?'気になる商品の☆を押すと、ここに並びます。':'「'+esc(st.q)+'」に一致する商品はありません'}</div>`;
   if(ck.length)h+='<div class="sec ac">★ お気に入り（未ゲット）</div>'+ck.map(o=>card(o)).join('');
@@ -171,7 +171,7 @@ $('tyBox').addEventListener('click',e=>{const b=e.target.closest('[data-ty]');if
 $('q').addEventListener('input',e=>{st.q=e.target.value;st.view='';st.tab='';render()});
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.tab='';
   if(b.hasAttribute('data-upd')){st.view=st.view==='upd'?'':'upd';st.only=false;st.q='';$('q').value=''}
-  else if(b.hasAttribute('data-only')){st.only=!st.only;st.view=''}else{st.view='';st.sel=+b.dataset.week;st.only=false;st.q='';$('q').value=''}
+  else if(b.hasAttribute('data-only')){st.only=!st.only;st.view=''}else{st.view='';st.sel=+b.dataset.week;st.only=false;if(st.ty==='再販')st.ty='';st.q='';$('q').value=''}
   render()});
 $('list').addEventListener('click',e=>{const g=e.target.closest('[data-got]');if(g){const i=g.dataset.got;if(st.got[i])delete st.got[i];else st.got[i]=1;save();render();toast(st.got[i]?'ゲットおめでとう！金額や手数も残せます':'ゲット済みを外しました');return}
   const b=e.target.closest('[data-star]');if(!b)return;const i=b.dataset.star;
