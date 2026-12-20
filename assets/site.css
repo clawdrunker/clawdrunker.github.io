@@ -205,3 +205,4 @@ li.gc[hidden]{display:none}
 #chips .crow.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;overflow:visible}#chips .crow.two .chip{justify-content:center;padding:12px 8px;font-size:15px}
 #chips .chip.wk{flex-direction:column;align-items:center;justify-content:center;border-radius:14px;min-width:76px;padding:8px 10px;line-height:1.25;gap:2px}#chips .chip.wk .wl{font-weight:700;font-size:14px}#chips .chip.wk .wn{font-size:12px;opacity:.8;margin:0}#chips .chip.wk .wn .ck{margin-left:4px}
 #chips .chip.wk{display:flex;width:auto}#chips .chip.wk .wl,#chips .chip.wk .wn{display:block;white-space:nowrap}
+#chips .crow.wks{flex-wrap:wrap;overflow:visible;gap:6px}#chips .crow.wks .chip.wk{flex:1 1 0;min-width:0;padding:7px 2px}#chips .crow.wks .chip.wk.und{flex:1 1 100%;flex-direction:row;gap:8px;padding:8px}#chips .crow.wks .chip.wk .wl{font-size:13px}
