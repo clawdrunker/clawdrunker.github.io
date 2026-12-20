@@ -107,7 +107,7 @@ function card(o,chg){
 function render(){
   if(window.FAVPAGE){st.only=true;st.view='';st.q='';st.tab='';st.ty=''}
   const M=MONTHS[st.mi],n=Object.keys(st.chk).filter(k=>BYID[k]).length;
-  $('months').innerHTML=MONTHS.map((X,i)=>`<button class="mon" data-mi="${i}" aria-pressed="${i===st.mi}">${X.y===today.getFullYear()?'':X.y+'年'}${X.m}月<span>${X.items.length}件</span></button>`).join('');
+  $('months').innerHTML=MONTHS.map((X,i)=>`<button class="mon" data-mi="${i}" aria-pressed="${i===st.mi}">${X.y===today.getFullYear()?'':X.y+'年'}${X.m}月<span>${X.items.length}件</span></button>`).join('');{const c=$('months'),b=c.querySelector('[aria-pressed=true]');if(b)c.scrollLeft=b.offsetLeft-c.offsetLeft-(c.clientWidth-b.offsetWidth)/2}
   $('ttl').textContent=M.y+'年'+M.m+'月';
   $('total').textContent='新作プライズ 全'+M.items.length+'件';
   const ng=Object.keys(st.got).filter(k=>st.chk[k]&&BYID[k]).length;{const sp=spend();$('cnt').textContent='★ '+n+'件 · ✓ゲット '+ng+'件'+(sp.c?' · 計'+yen(sp.t)+'（1個あたり'+yen(Math.round(sp.t/sp.pc))+'）':'')}

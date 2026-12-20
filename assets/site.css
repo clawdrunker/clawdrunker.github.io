@@ -208,3 +208,7 @@ li.gc[hidden]{display:none}
 #chips .crow.wks{flex-wrap:wrap;overflow:visible;gap:6px}#chips .crow.wks .chip.wk{flex:1 1 0;min-width:0;padding:7px 2px}#chips .crow.wks .chip.wk.und{flex:1 1 100%;flex-direction:row;gap:8px;padding:8px}#chips .crow.wks .chip.wk .wl{font-size:13px}
 .zoom{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:16px}.zoom figure{margin:0;max-width:min(640px,100%);text-align:center}.zoom img{width:100%;height:auto;max-height:72vh;object-fit:contain;background:#fff;border-radius:12px;touch-action:pinch-zoom}.zoom figcaption{color:#fff;margin-top:10px;display:flex;flex-direction:column;gap:8px;align-items:center;font-size:14px}.zoom figcaption small{opacity:.7;font-size:11px}.zoom .btn{background:#fff;color:#222}.zoom .zx{position:absolute;top:10px;right:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:26px;cursor:pointer}
 .pic a[data-zoom]{display:block;cursor:zoom-in}
+/* 月タブ：月が増えても崩れないよう横スクロール。選んだ月が見える位置に寄せる */
+.months{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.months::-webkit-scrollbar{display:none}
+.mon{flex:0 0 auto;min-width:64px;padding:0 10px;white-space:nowrap}
