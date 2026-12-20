@@ -16,7 +16,7 @@ function mkMonth(key){
     const md=x.d.match(/^(\d{1,2})\/(\d{1,2})/),day=md&&+md[1]===m?+md[2]:null,w=x.d.match(/第(\d)週/);
     let wk=day?Math.floor((day+first-1)/7)+1:(w?+w[1]:0);if(wk>rows.length)wk=0;
     let id=normId(x.nm);if(seenId[id])id+='@'+key;seenId[id]=1;
-    const o={id,m:key,day,wk,mk:x.mk,ti:x.ti,nm:x.nm,dl:x.dl?1:0,ty:x.ty||'フィギュア'};
+    const o={id,m:key,day,wk,mk:x.mk,ti:x.ti,nm:x.nm,dl:x.dl?1:0,ty:x.ty||'フィギュア',pi:x.pi||'',ps:x.ps||'',pn:x.pn||''};
     o.date=day?x.d:(wk?range(wk)+(/頃/.test(x.d)?'頃':''):x.d.replace(/^(\d+月)/,'$1 '));
     o.slot=day?new Date(y,m-1,day):(wk?new Date(y,m-1,Math.max(1,(wk-1)*7-first+1)):null);
     return o});
@@ -98,7 +98,7 @@ function links(o){const k=encodeURIComponent(clean(o));
   return `<a class="lk" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(o.nm.replace(/（[^）]*）/g,'')+' '+o.ti+' プライズ')}" target="_blank" rel="noopener">画像 ↗</a><a class="lk" href="${esc(mer(o,'sold'))}" target="_blank" rel="noopener sponsored">メルカリ相場 ↗</a><a class="lk" href="${esc(mer(o,'low'))}" target="_blank" rel="noopener sponsored">メルカリ最安値 ↗</a><a class="lk" href="https://auctions.yahoo.co.jp/closedsearch/closedsearch?p=${k}" target="_blank" rel="noopener">ヤフオク落札 ↗</a><a class="lk" href="https://www.suruga-ya.jp/search?search_word=${k}" target="_blank" rel="noopener">駿河屋 ↗</a><a class="lk" href="https://x.com/search?q=${encodeURIComponent(xq(o))}&f=live" target="_blank" rel="noopener" title="${esc(xq(o))}">Xで重心 ↗</a>`}
 function card(o,chg){
   const L=chg||LATEST[o.id],on=!!st.chk[o.id],got=on&&!!st.got[o.id],im=st.img[o.id];
-  return `<div class="card${got?' gotc':''}"><label class="img" title="画像を選ぶ">${im?`<img src="${esc(im)}" alt="">`:PIC+'<span>画像を追加</span>'}<input type="file" accept="image/*" data-img="${esc(o.id)}" aria-label="${esc(o.nm)}の画像を選ぶ"></label>
+  return `<div class="card${got?' gotc':''}">${!im&&o.pi?`<div class="imgw"><a class="img off" href="${esc(o.ps)}" target="_blank" rel="noopener" title="公式の商品ページを開く"><img src="${esc(o.pi)}" alt="${esc(o.nm)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.imgw').classList.add('ng')"></a><a class="src" href="${esc(o.ps)}" target="_blank" rel="noopener">出典：${esc(o.pn)}</a></div>`:`<label class="img" title="画像を選ぶ">${im?`<img src="${esc(im)}" alt="">`:PIC+'<span>画像を追加</span>'}<input type="file" accept="image/*" data-img="${esc(o.id)}" aria-label="${esc(o.nm)}の画像を選ぶ"></label>`}
   <div class="body"><div class="tags">${got?'<span class="nb gt">ゲット済み</span>':''}${L?`<span class="nb ${CLS[L[0]]||''}">${esc(LBL[L[0]]||L[0])}</span>`:''}<span class="mk">${esc(MK[o.mk]||o.mk)}</span><span class="ty">${esc(o.ty)}</span>${o.dl?'<span class="dl">延期の可能性</span>':''}</div>
   <div class="ti">${esc(o.ti)}</div><div class="nm">${esc(o.nm)}</div><div class="dt">入荷 ${esc(o.date)}</div>${chg&&chg[0]!=='追加'?`<div class="chg">${esc(chg[0])}：${esc(chg[5])}</div>`:''}${got?recForm(o):''}<div class="lks">${links(o)}</div></div>
   <div class="acts"><button class="star" data-star="${esc(o.id)}" aria-pressed="${on}" aria-label="お気に入り">${STAR}</button>${on?`<button class="star gotb" data-got="${esc(o.id)}" aria-pressed="${got}" aria-label="ゲットした">${GOT}</button>`:''}</div></div>`;
