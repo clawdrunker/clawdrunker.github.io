@@ -132,7 +132,7 @@ function render(){
   $('tabsBox').innerHTML=tabs.length?`<div class="hd"><span>よく取る作品</span><button class="ed" data-edit>${st.edit?'完了':'編集'}</button></div><div class="chips">${tabs.map(t=>`<button class="tab" data-tab="${esc(t)}" aria-pressed="${!st.edit&&st.tab===t}">${st.edit?'<span class="x" aria-hidden="true">×</span>':''}${esc(t)}<small>${ALL.filter(o=>titleHit(o.ti,t)).length}</small></button>`).join('')}</div>`:'';}
   if(st.view==='upd'){
     let h='<div class="sec">更新情報</div>';
-    if(!CHANGES.length)h+='<div class="empty">まだ更新はありません。毎週日曜の夜に、追加・日付変更・延期をここにまとめます。</div>';
+    if(!CHANGES.length)h+='<div class="empty">まだ更新はありません。日曜と水曜の夜に確認して、、追加・日付変更・延期をここにまとめます。</div>';
     for(const c of CHANGES){
       const cnt={};c.list.forEach(r=>cnt[r[0]]=(cnt[r[0]]||0)+1);
       h+=`<div class="sec ac">${esc(c.d)} 更新 · ${Object.entries(cnt).map(([k,v])=>esc(k)+v+'件').join('・')}</div>`;
