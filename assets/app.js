@@ -22,7 +22,9 @@ function mkMonth(key){
     return o});
   return {id:key,y,m,items,rows,range,days:new Set(items.filter(o=>o.day).map(o=>o.day))};
 }
-const MONTHS=P.months.map(mkMonth);
+// ★の番号は商品名から作る。同じ名前が過去の月にあっても番号がずれないよう、2026-12 以降を先に作る
+const MBY={};for(const k of [...P.months.filter(k=>k>='2026-12'),...P.months.filter(k=>k<'2026-12')])MBY[k]=mkMonth(k);
+const MONTHS=P.months.map(k=>MBY[k]);
 const ALL=MONTHS.flatMap(M=>M.items),BYID=Object.fromEntries(ALL.map(o=>[o.id,o]));
 const findItem=(m,nm)=>ALL.find(o=>o.m===m&&normId(o.nm)===normId(nm));
 const CHANGES=P.changes||[];
