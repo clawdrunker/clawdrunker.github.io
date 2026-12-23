@@ -212,3 +212,10 @@ li.gc[hidden]{display:none}
 .months{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .months::-webkit-scrollbar{display:none}
 .mon{flex:0 0 auto;min-width:64px;padding:0 10px;white-space:nowrap}
+
+/* 写真の下の金額カウンター */
+.lft{flex:none;display:flex;flex-direction:column;align-items:center;gap:8px}
+.stp{display:flex;flex-direction:column;gap:8px;width:96px}
+.stp output{font:700 18px/1.2 "Zen Maru Gothic","Noto Sans JP",sans-serif;text-align:center;font-variant-numeric:tabular-nums}
+.stp button{height:52px;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--chip);color:var(--ink);font:700 15px "Noto Sans JP",sans-serif;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.stp button.pl{background:#15803D;border-color:#15803D;color:#fff}.stp button:active{transform:scale(.96)}

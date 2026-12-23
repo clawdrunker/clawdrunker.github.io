@@ -62,6 +62,9 @@ const PIC='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="c
 const KINDS=['橋渡し','確率機','三本爪','二本爪','ペラ輪','Dリング','たこ焼き','オンクレ','その他'];
 const yen=n=>'¥'+Number(n).toLocaleString('ja-JP');
 const recLine=R=>{const a=[R.n>1?R.n+'個':'',R.yen?yen(R.yen):'',R.te?R.te+'手':'',R.kind||''].filter(Boolean);return a.length?a.join('・')+'でゲット':'ゲット記録をつける'};
+// 写真の下の ＋100・−100。遊んでいる最中（★だけの商品）でも、ゲット後でも使える
+const yenOut=R=>R&&R.yen?yen(R.yen):'¥0';
+const stepper=o=>{const id=esc(o.id);return `<div class="stp"><output data-yen="${id}" aria-label="使った金額">${yenOut(st.rec[o.id])}</output><button type="button" class="pl" data-step="100" data-sid="${id}" aria-label="使った金額を100円増やす">＋100円</button><button type="button" data-step="-100" data-sid="${id}" aria-label="使った金額を100円減らす">−100円</button></div>`};
 function recForm(o){const R=st.rec[o.id]||{},id=esc(o.id),has=R.yen||R.te||R.kind;
   return `<details class="rec"${has?'':' open'}><summary data-sum="${id}">${esc(recLine(R))}</summary><div class="recf">
   <label>使った金額<span><input type="number" inputmode="numeric" min="0" step="100" data-rec="${id}" data-f="yen" value="${R.yen??''}" aria-label="使った金額（円）">円</span></label>
@@ -101,7 +104,7 @@ function links(o){const k=encodeURIComponent(clean(o));
   return `<a class="lk" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(o.nm.replace(/（[^）]*）/g,'')+' '+o.ti+' プライズ')}" target="_blank" rel="noopener">画像 ↗</a><a class="lk" href="${esc(mer(o,'sold'))}" target="_blank" rel="noopener sponsored">メルカリ相場 ↗</a><a class="lk" href="${esc(mer(o,'low'))}" target="_blank" rel="noopener sponsored">メルカリ最安値 ↗</a><a class="lk" href="https://auctions.yahoo.co.jp/closedsearch/closedsearch?p=${k}" target="_blank" rel="noopener">ヤフオク落札 ↗</a><a class="lk" href="https://www.suruga-ya.jp/search?search_word=${k}" target="_blank" rel="noopener">駿河屋 ↗</a><a class="lk" href="https://x.com/search?q=${encodeURIComponent(xq(o))}&f=live" target="_blank" rel="noopener" title="${esc(xq(o))}">Xで重心 ↗</a>`}
 function card(o,chg){
   const L=chg||LATEST[o.id],on=!!st.chk[o.id],got=on&&!!st.got[o.id],im=st.img[o.id];
-  return `<div class="card${got?' gotc':''}">${!im&&o.pi?`<div class="imgw"><a class="img off" href="${esc(o.ps)}" target="_blank" rel="noopener" title="タップで大きく見る" data-zoom="${esc(o.pi)}" data-site="${esc(o.pn)}"><img src="${esc(o.pi)}" alt="${esc(o.nm)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.imgw').classList.add('ng')"></a><a class="src" href="${esc(o.ps)}" target="_blank" rel="noopener">出典：${esc(o.pn)}</a></div>`:`<label class="img" title="画像を選ぶ">${im?`<img src="${esc(im)}" alt="">`:PIC+'<span>画像を追加</span>'}<input type="file" accept="image/*" data-img="${esc(o.id)}" aria-label="${esc(o.nm)}の画像を選ぶ"></label>`}
+  return `<div class="card${got?' gotc':''}"><div class="lft">${!im&&o.pi?`<div class="imgw"><a class="img off" href="${esc(o.ps)}" target="_blank" rel="noopener" title="タップで大きく見る" data-zoom="${esc(o.pi)}" data-site="${esc(o.pn)}"><img src="${esc(o.pi)}" alt="${esc(o.nm)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.imgw').classList.add('ng')"></a><a class="src" href="${esc(o.ps)}" target="_blank" rel="noopener">出典：${esc(o.pn)}</a></div>`:`<label class="img" title="画像を選ぶ">${im?`<img src="${esc(im)}" alt="">`:PIC+'<span>画像を追加</span>'}<input type="file" accept="image/*" data-img="${esc(o.id)}" aria-label="${esc(o.nm)}の画像を選ぶ"></label>`}${on?stepper(o):''}</div>
   <div class="body"><div class="tags">${got?'<span class="nb gt">ゲット済み</span>':''}${L?`<span class="nb ${CLS[L[0]]||''}">${esc(LBL[L[0]]||L[0])}</span>`:''}<span class="mk">${esc(MK[o.mk]||o.mk)}</span><span class="ty">${esc(o.ty)}</span>${o.re?`<span class="re">${esc(o.re)}</span>`:''}${o.lm?`<span class="lim ${o.lm[1]}">${esc(o.lm[0])}</span>`:''}${o.dl?'<span class="dl">延期の可能性</span>':''}</div>
   <div class="ti">${esc(o.ti)}</div><div class="nm">${esc(o.nm)}</div><div class="dt">入荷 ${esc(o.date)}</div>${chg&&chg[0]!=='追加'?`<div class="chg">${esc(chg[0])}：${esc(chg[5])}</div>`:''}${got?recForm(o):''}<div class="lks">${links(o)}</div></div>
   <div class="acts"><button class="star" data-star="${esc(o.id)}" aria-pressed="${on}" aria-label="お気に入り">${STAR}</button>${on?`<button class="star gotb" data-got="${esc(o.id)}" aria-pressed="${got}" aria-label="ゲットした">${GOT}</button>`:''}</div></div>`;
@@ -183,13 +186,15 @@ $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if(b.hasAttribute('data-upd')){st.view=st.view==='upd'?'':'upd';st.only=false;st.q='';$('q').value=''}
   else if(b.hasAttribute('data-only')){st.only=!st.only;st.view=''}else{st.view='';st.sel=+b.dataset.week;st.only=false;if(st.ty==='再販'||st.ty==='限定')st.ty='';st.q='';$('q').value=''}
   render()});
-$('list').addEventListener('click',e=>{const g=e.target.closest('[data-got]');if(g){const i=g.dataset.got;if(st.got[i])delete st.got[i];else st.got[i]=1;save();render();toast(st.got[i]?'ゲットおめでとう！金額や手数も残せます':'ゲット済みを外しました');return}
+$('list').addEventListener('click',e=>{const s=e.target.closest('[data-step]');if(s){const k=s.dataset.sid,v=Math.max(0,(+(st.rec[k]||{}).yen||0)+ +s.dataset.step)||'',i=[...document.querySelectorAll('[data-f="yen"]')].find(x=>x.dataset.rec===k);if(i)i.value=v;setRec(k,'yen',v);return}
+  const g=e.target.closest('[data-got]');if(g){const i=g.dataset.got;if(st.got[i])delete st.got[i];else st.got[i]=1;save();render();toast(st.got[i]?'ゲットおめでとう！金額や手数も残せます':'ゲット済みを外しました');return}
   const b=e.target.closest('[data-star]');if(!b)return;const i=b.dataset.star;
   if(st.chk[i]){delete st.chk[i];delete st.got[i]}else{st.chk[i]=1;if(BYID[i]&&learnTabs(BYID[i]))toast('「'+workOf(BYID[i])+'」をよく取る作品に追加しました')}save();render()});
-$('list').addEventListener('change',e=>{const t=e.target;if(t.dataset.rec){const id=t.dataset.rec,f=t.dataset.f;const R=st.rec[id]||(st.rec[id]={});
-  let v=t.value.trim();if(f==='yen'||f==='te'||f==='n'){v=v===''?'':Math.max(0,Math.round(+v)||0)}if(v===''||v===0&&f==='te'||f==='n'&&v<=1)delete R[f];else R[f]=v;
-  if(!Object.keys(R).length)delete st.rec[id];save();const sm=document.querySelector('[data-sum="'+CSS.escape(id)+'"]');if(sm)sm.textContent=recLine(st.rec[id]||{});if(window.FAVPAGE&&$('fbox')){const g=$('fbox').querySelector('.gtab'),op=g&&g.open;favBox();const g2=$('fbox').querySelector('.gtab');if(op&&g2)g2.open=true}
-  const n=Object.keys(st.chk).filter(k=>BYID[k]).length,ng=Object.keys(st.got).filter(k=>st.chk[k]&&BYID[k]).length,sp=spend();$('cnt').textContent='★ '+n+'件 · ✓ゲット '+ng+'件'+(sp.c?' · 計'+yen(sp.t)+'（1個あたり'+yen(Math.round(sp.t/sp.pc))+'）':'');return}
+function setRec(id,f,v){const R=st.rec[id]||(st.rec[id]={});
+  v=String(v).trim();if(f==='yen'||f==='te'||f==='n'){v=v===''?'':Math.max(0,Math.round(+v)||0)}if(v===''||v===0&&f==='te'||f==='n'&&v<=1)delete R[f];else R[f]=v;
+  if(!Object.keys(R).length)delete st.rec[id];save();const sm=document.querySelector('[data-sum="'+CSS.escape(id)+'"]');if(sm)sm.textContent=recLine(st.rec[id]||{});const yo=document.querySelector('[data-yen="'+CSS.escape(id)+'"]');if(yo)yo.textContent=yenOut(st.rec[id]);if(window.FAVPAGE&&$('fbox')){const g=$('fbox').querySelector('.gtab'),op=g&&g.open;favBox();const g2=$('fbox').querySelector('.gtab');if(op&&g2)g2.open=true}
+  const n=Object.keys(st.chk).filter(k=>BYID[k]).length,ng=Object.keys(st.got).filter(k=>st.chk[k]&&BYID[k]).length,sp=spend();$('cnt').textContent='★ '+n+'件 · ✓ゲット '+ng+'件'+(sp.c?' · 計'+yen(sp.t)+'（1個あたり'+yen(Math.round(sp.t/sp.pc))+'）':'')}
+$('list').addEventListener('change',e=>{const t=e.target;if(t.dataset.rec){setRec(t.dataset.rec,t.dataset.f,t.value);return}
   const f=e.target.files&&e.target.files[0];if(!f)return;const i=e.target.dataset.img;
   const url=URL.createObjectURL(f),im=new Image();
   im.onload=()=>{const S=200,c=document.createElement('canvas'),r=Math.max(S/im.width,S/im.height),w=im.width*r,h=im.height*r;
