@@ -31,7 +31,7 @@ function postView(p,{qa=false,showTitle=false,link=false,onChanged}={}){
   const tags=p.tags&&p.tags.length?el('div',{class:'btg'},p.tags.map(t=>el('span',{},t))):null;
   const body=el('div',{class:'bb'},p.body);
   const acts=el('div',{class:'ba'});
-  const help=el('button',{class:'bl'+(voted(p.id)?' on':''),type:'button',onclick:async()=>{if(voted(p.id))return;try{const n=await rpc('vote_helpful',{p_id:p.id});addVoted(p.id);help.classList.add('on');help.lastChild.textContent=' '+n}catch(e){toast(e.message)}}},'👍 役に立った',el('span',{},' '+(p.helpful||0)));
+  const help=el('button',{class:'bl'+(voted(p.id)?' on':''),type:'button',onclick:async()=>{if(voted(p.id))return;try{const n=await rpc('vote_helpful',{p_id:p.id});addVoted(p.id);help.classList.add('on');help.lastChild.textContent=' '+n}catch(e){toast(e.message)}}},'役に立った',el('span',{},' '+(p.helpful||0)));
   acts.append(help);
   if(mine(p.id))acts.append(el('button',{class:'bl',type:'button',onclick:async()=>{if(!confirm('この書き込みを消しますか？'))return;try{await rpc('delete_own',{p_id:p.id,p_key:myKey()});toast('消しました');onChanged&&onChanged()}catch(e){toast(e.message)}}},'消す'));
   else acts.append(el('button',{class:'bl',type:'button',onclick:async()=>{const r=prompt('通報の理由（荒らし・個人情報・宣伝など）');if(r==null)return;try{await rpc('report_post',{p_id:p.id,p_reason:r});toast('通報しました。ありがとうございます')}catch(e){toast(e.message)}}},'通報'));

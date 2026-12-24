@@ -11,7 +11,7 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 function render(){
   const ch=sel.value;const rows=S.filter(s=>!ch||s.ch===ch).map(s=>({...s,d:dist(here,s)})).sort((a,b)=>a.d-b.d);
   list.innerHTML=rows.slice(0,shown).map(s=>`<li class="it gc"><span class="when nd">${fmt(s.d)}</span><div class="what"><div class="tags"><span class="mk">${esc(s.ch)}</span><span class="nw">${esc(s.w)}</span></div><div class="ti gcn">${esc(s.nm)}</div><div class="nm">${esc(s.ad)}${walk(s.d)}</div>
-<div class="gcl"><a href="${esc(s.url)}" rel="noopener">${/bsp-prize\.jp/.test(s.url)?'店舗情報（バンプレストナビ）':'公式の店舗ページ'} ↗</a><a href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}" rel="noopener">ここへの道順 ↗</a><a href="${esc(s.ws)}.html?ch=${encodeURIComponent(s.ch)}#${esc(s.id)}">クチコミ</a></div></div></li>`).join('');
+<div class="gcl"><a href="${esc(s.url)}" rel="noopener">${/bsp-prize\.jp/.test(s.url)?'店舗情報（バンプレストナビ）':'公式の店舗ページ'}</a><a href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}" rel="noopener">ここへの道順</a><a href="${esc(s.ws)}.html?ch=${encodeURIComponent(s.ch)}#${esc(s.id)}">クチコミ</a></div></div></li>`).join('');
   more.hidden=rows.length<=shown;
   if(rows.length&&rows[0].d>30000)msg.textContent='いちばん近いお店でも30km以上はなれています。このページは東京23区のお店だけを載せています。';
 }
