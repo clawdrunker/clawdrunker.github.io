@@ -21,7 +21,7 @@ p{font-size:14px;color:#7a6656}ol{font-size:14px;color:#7a6656;padding-left:1.3e
 <script>{
 const $=i=>document.getElementById(i);
 const q=new URLSearchParams(location.hash.slice(1)),kind=q.get('k')||'daily',text=q.get('t')||'';
-const KC={daily:['#e2561b','今日入荷'],weekly:['#1d6fd8','今週の新作'],pickup:['#7a3fd0','今注目'],hot:['#d8263a','ホット🔥']};
+const KC={daily:['#e2561b','今日入荷'],weekly:['#1d6fd8','今週の新作'],pickup:['#7a3fd0','今注目'],hot:['#d8263a','ホット🔥'],save:['#1f7a54','保存版']};
 let blob=null;const ICON=new Image();ICON.src='../icon-512.png';ICON.onload=()=>draw();
 function draw(){const t=text.split('\n'),[col,badge]=KC[kind]||KC.daily;
  const head=(t[0]||'').replace(/^【[^】]*】\s*/,''),items=t.filter(l=>l.startsWith('・')).map(l=>l.slice(1)),more=(t.find(l=>/^…ほか|^ほか/.test(l))||'').replace(/👇/g,'');
