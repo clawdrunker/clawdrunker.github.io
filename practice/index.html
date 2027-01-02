@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#FFFFFF"><script>try{if(localStorage.getItem("prize-theme")==="dark"){document.documentElement.dataset.theme="dark";document.querySelector("meta[name=theme-color]").content="#17171A"}}catch(e){}</script>
+<title>クレゲ練習台｜橋渡しを3Dで練習 | プライズカレンダー</title>
+<meta name="description" content="クレーンゲームの橋渡しを、お金をかけずに練習できる無料の3Dシミュレーター。アームの強さや箱のサイズを変えて、縦ハメなどの技を試せます。">
+<link rel="canonical" href="https://clawdrunker.github.io/practice/">
+<meta property="og:title" content="クレゲ練習台｜橋渡しを3Dで練習 | プライズカレンダー"><meta property="og:description" content="クレーンゲームの橋渡しを、お金をかけずに練習できる無料の3Dシミュレーター。アームの強さや箱のサイズを変えて、縦ハメなどの技を試せます。"><meta property="og:type" content="website"><meta property="og:url" content="https://clawdrunker.github.io/practice/"><meta property="og:image" content="https://clawdrunker.github.io/og.png"><meta property="og:image:width" content="1380"><meta property="og:image:height" content="724"><meta property="og:image:alt" content="プライズカレンダー：新作プライズの入荷日を、週ごとに。"><link rel="icon" type="image/png" sizes="32x32" href="../icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-180.png"><meta name="apple-mobile-web-app-title" content="プライズカレンダー"><meta property="og:site_name" content="プライズカレンダー"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@ClawDrunker">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css?v=547cf273c3e5"><link rel="stylesheet" href="../assets/practice/practice.css?v=aacba253">
+</head><body>
+<header class="hdr"><a class="brand" href="../index.html">プライズカレンダー<span class="beta">β版</span></a><nav class="nav" aria-label="サイト内"><a href="../index.html">入荷日</a><a href="../mypage.html">お気に入り</a><a href="../gamecenters/index.html">お店</a><a href="../works/index.html">作品別</a><a href="../board/index.html">掲示板</a><a href="../practice/index.html" aria-current="page">練習台</a><a href="../kaitori.html">売る・買う</a><a href="../yougo.html">クレゲ用語</a><a href="../more.html">もっと</a></nav></header>
+<main class="wrap">
+<h1 class="pt">クレゲ練習台</h1>
+<p class="lead">橋渡しのアーム操作を、お金をかけずに試せる3Dの練習台です。</p>
+<div class="cp">
+<div class="cpL">
+  <div class="feed" id="feed">
+    <canvas id="cv"></canvas>
+    <div class="osd otl"><span id="camname">正面カメラ</span></div>
+    <button type="button" class="pipframe" id="pip" aria-label="カメラを切り替え"><span id="pipname">側面</span></button>
+    <div class="timer" id="timer" hidden>20</div>
+    <div class="lamp" id="lamp" hidden>強アーム</div>
+    <div class="osd obl"><span id="comtag" hidden></span><span id="machine">橋渡し</span></div>
+    <div class="osd obr" id="swayNow" hidden></div>
+    <div class="get" id="get" hidden>GET!</div>
+    <div class="won" id="won" role="dialog" aria-label="獲得" hidden>
+      <b class="wt">取れました</b><p id="wonTxt"></p>
+      <button type="button" class="btn pri" id="wonNext">次の景品へ</button>
+      <a class="btn" id="wonX" target="_blank" rel="noopener">Xでシェア</a>
+      <button type="button" class="btn" id="wonSet">台を変える</button>
+    </div>
+  </div>
+  <p class="status" id="status" role="status">「プレイする」を押してスタート</p>
+  <div class="pad">
+    <button type="button" class="ab" id="bx" disabled aria-label="①横へ動かす（押している間）"><span class="an">①</span>→<small>横</small></button>
+    <button type="button" class="ab" id="bz" disabled aria-label="②奥へ動かす（押している間）"><span class="an">②</span>↑<small>奥</small></button>
+    <button type="button" class="btn pri play" id="play">プレイする<small>1回100円ぶん</small></button>
+  </div>
+  <div class="camsw">
+    <button type="button" class="cchip" id="camF" aria-pressed="true">正面</button>
+    <button type="button" class="cchip" id="camS" aria-pressed="false">側面</button>
+    <button type="button" class="cchip" id="camAuto" aria-pressed="true">②で自動切替</button>
+  </div>
+  <dl class="stats">
+    <div><dt>使った金額</dt><dd id="wallet">0円</dd></div>
+    <div><dt>獲得</dt><dd id="sWin">0個</dd></div>
+    <div><dt>1個あたり</dt><dd id="sCost">—</dd></div>
+    <div><dt>前回の獲得から</dt><dd id="sSince">0回</dd></div>
+  </dl>
+</div>
+<div class="cpR">
+  <section>
+    <h2>今回の振り返り</h2>
+    <p class="verdict" id="verdict">まだプレイしていません</p>
+    <div class="row"><b>左右</b><span id="fx">—</span></div>
+    <div class="row"><b>奥行</b><span id="fz">—</span></div>
+    <div class="row"><b>景品</b><span id="fm">—</span></div>
+    <div class="row"><b>次の一手</b><span id="fn">—</span></div>
+    <div class="row" id="judgeRow" hidden><b>技の判定</b><span id="judge">—</span></div>
+    <p class="tip" id="tip">①を押している間アームが横へ動き、離すと止まります。次に②で奥へ。どちらも1回きりです。奥行は側面カメラで合わせましょう。</p>
+  </section>
+  <section id="drillCard">
+    <h2>技の練習</h2>
+    <button type="button" class="btn w" id="teachGo">取れるまで1手ずつ教えてもらう</button>
+    <div class="drillbar"><select id="drill" aria-label="練習する技">
+        <option value="bc">バランスキャッチ（BC）</option>
+        <option value="tate">縦ハメ（片アームで奥を押し込む）</option>
+        <option value="spin">回し（イリュージョンスピン）</option>
+        <option value="yose">寄せ（爪先で箱の端を押して戻す）</option>
+        <option value="bar">バー当て（爪をバーに乗せて差し込む）</option>
+        <option value="zuri">ずり上げ（斜めハマりから）</option>
+        <option value="katazuri">片アームずり上げ</option>
+        <option value="tsuki">突き（立った箱の角を押す）</option>
+        <option value="chabu">ちゃぶ台返し</option>
+        <option value="osae">押さえ掛け</option>
+        <option value="tome">止め掛け</option>
+      </select>
+<button type="button" class="btn" id="drillGo">この技を練習</button></div>
+    <p class="drillinfo" id="drillInfo">技を選んで「この技を練習」を押すと、箱がその技を使う形に置かれ、アームを下ろす目印（黄色い柱）が出ます。</p>
+    <button type="button" class="btn w" id="drillRec" hidden>おすすめ設定にする</button>
+  </section>
+  <section id="settings">
+    <h2>台の設定</h2>
+    <label for="practice" class="chk"><input type="checkbox" id="practice" checked> 箱に重心と、持ち上げやすい範囲を表示する</label>
+    <div class="grid2 top2">
+      <label for="mode"><span class="lbl">台</span><select id="mode"><option value="bridge">橋渡し（箱）</option><option value="plush">ぬいぐるみ</option></select></label>
+      <label for="armSize"><span class="lbl">アームの大きさ</span><select id="armSize"><option value="0.8">小</option><option value="1" selected>中</option><option value="1.25">大</option></select></label>
+      <label for="prizeSize"><span class="lbl">景品の大きさ</span><select id="prizeSize"><option value="0.8">小</option><option value="1" selected>中</option><option value="1.2">大</option></select></label>
+    </div>
+    <div class="acts"><button type="button" class="btn" id="reset">景品を置き直す</button><button type="button" class="btn" id="recenter">箱を真ん中へ戻す</button></div>
+    <details class="grp" id="bridgeGroup"><summary>箱と橋</summary><div class="grid2"><label for="boxType"><span class="lbl">箱の種類</span>
+          <select id="boxType"><option value="normal" selected>通常箱（15×9×21cm）</option><option value="grandista">大箱（19×13×30cm）</option><option value="long">長箱（11×8×31cm）</option><option value="small">小箱（11×7×15cm）</option><option value="cube">キューブ箱・特殊（16×15×20cm）</option><option value="flat">薄箱・特殊（19×5×25cm）</option><option value="custom">サイズを自分で入れる</option></select></label>
+        <div class="custom" id="customBox" hidden>
+          <label for="boxW"><span class="lbl">横（cm）</span><input type="number" id="boxW" min="5" max="40" step="0.5" value="15" inputmode="decimal"></label>
+          <label for="boxT"><span class="lbl">厚み（cm）</span><input type="number" id="boxT" min="4" max="18" step="0.5" value="9" inputmode="decimal"></label>
+          <label for="boxL"><span class="lbl">奥行き（cm）</span><input type="number" id="boxL" min="8" max="40" step="0.5" value="21" inputmode="decimal"></label>
+          <label for="boxScale"><span class="lbl">全体の倍率</span><input type="number" id="boxScale" min="0.5" max="2" step="0.1" value="1" inputmode="decimal"></label>
+          <p class="cmsg" id="boxMsg" role="status"></p>
+        </div>
+        <label for="gap"><span class="lbl">橋幅（箱の短い辺＋）</span>
+          <select id="gap"><option value="1">＋1cm（狭い）</option><option value="2" selected>＋2cm（標準）</option><option value="3">＋3cm（広い）</option></select></label>
+
+        <label for="tube0"><span class="lbl">奥・外側のバーの滑り止め</span><select id="tube0" class="tubeSel" data-i="0"><option value="pink">ピンク（強）</option><option value="clear">透明（弱）</option><option value="none">なし（滑る）</option></select></label>
+        <label for="tube1"><span class="lbl">奥・内側のバーの滑り止め</span><select id="tube1" class="tubeSel" data-i="1"><option value="pink">ピンク（強）</option><option value="clear">透明（弱）</option><option value="none">なし（滑る）</option></select></label>
+        <label for="tube2"><span class="lbl">手前・内側のバーの滑り止め</span><select id="tube2" class="tubeSel" data-i="2"><option value="pink">ピンク（強）</option><option value="clear">透明（弱）</option><option value="none">なし（滑る）</option></select></label>
+        <label for="tube3"><span class="lbl">手前・外側のバーの滑り止め</span><select id="tube3" class="tubeSel" data-i="3"><option value="pink">ピンク（強）</option><option value="clear">透明（弱）</option><option value="none">なし（滑る）</option></select></label>
+</div></details>
+    <details class="grp" id="comGroup"><summary>箱の重心（中のフィギュア）</summary><div class="grid2"><label for="comZ"><span class="lbl">上下（フィギュアの頭側／足側）</span>
+          <select id="comZ"><option value="top">上部（奥・頭側）</option><option value="mid" selected>中央</option><option value="bottom">下部（手前・台座側）</option><option value="rand">ランダム</option></select></label>
+        <label for="comX"><span class="lbl">左右</span>
+          <select id="comX"><option value="left">左寄り</option><option value="mid" selected>中央</option><option value="right">右寄り</option><option value="rand">ランダム</option></select></label>
+        <label for="comY"><span class="lbl">厚み方向</span>
+          <select id="comY"><option value="up">上面寄り</option><option value="mid" selected>中央</option><option value="down">下面寄り</option><option value="rand">ランダム</option></select></label>
+        <label for="shift"><span class="lbl">箱の中でフィギュアが動く</span>
+          <select id="shift"><option value="0" selected>動かない</option><option value="1">動く（傾くと低い側へずれる）</option></select></label>
+</div></details>
+    <details class="grp"><summary>アーム</summary><div class="grid2"><label for="pvL"><span class="lbl">締め付けパワー（左） <output id="pvLv">25</output></span><input type="range" id="pvL" min="0" max="99" value="25"></label>
+        <label for="pvR"><span class="lbl">締め付けパワー（右） <output id="pvRv">25</output></span><input type="range" id="pvR" min="0" max="99" value="25"></label>
+        <label for="lift"><span class="lbl">引き上げパワー <output id="liftv">25</output></span><input type="range" id="lift" min="0" max="99" value="25"></label>
+        <label for="armLen"><span class="lbl">アームの長さ</span>
+          <select id="armLen"><option value="0.8">短い</option><option value="1" selected>標準</option><option value="1.2">長い</option></select></label>
+        <label for="claw"><span class="lbl">爪の角度</span>
+          <select id="claw"><option value="0">0°（平爪・ほぼ引っ掛からない）</option><option value="10">10°</option><option value="20">20°</option><option value="30" selected>30°（標準）</option><option value="45">45°（深爪・よく掛かる）</option></select></label>
+        <label for="rubber"><span class="lbl">爪先のラバー</span>
+          <select id="rubber"><option value="1" selected>あり（滑りにくい）</option><option value="0">なし（金属・滑る）</option></select></label>
+        <label for="open"><span class="lbl">アームの開き</span>
+          <select id="open"><option value="full" selected>全開（爪が肘の真下）</option><option value="half">半開き（肘の内側まで）</option></select></label>
+        <label for="depth"><span class="lbl">下降制限</span>
+          <select id="depth"><option value="skim">本体が箱スレスレまで</option><option value="below" selected>本体が箱より下まで</option><option value="button">②をもう一度押した高さで止める</option></select></label>
+        <label for="hit"><span class="lbl">本体・アームが箱に当たったら</span>
+          <select id="hit"><option value="stop">当たったら止まる</option><option value="light" selected>少し押して止まる</option><option value="mid">まあまあ押して止まる</option><option value="hard">かなり押して止まる</option></select></label>
+        <label for="twist0"><span class="lbl">アームの捩れ（最初から）</span>
+          <select id="twist0"><option value="-10">左に10°</option><option value="-5">左に5°</option><option value="0" selected>なし</option><option value="5">右に5°</option><option value="10">右に10°</option></select></label>
+        <label for="twistDrop"><span class="lbl">下降中の捩れ</span>
+          <select id="twistDrop"><option value="0" selected>なし</option><option value="-8">下がるほど左へ（最大8°）</option><option value="8">下がるほど右へ（最大8°）</option><option value="rand">毎回ランダム（±8°）</option></select></label>
+        <label for="sway"><span class="lbl">ヘッドの揺れ <output id="swayv">2</output></span><input type="range" id="sway" min="0" max="10" value="2"></label>
+        <label for="swayDamp"><span class="lbl">揺れの収まりやすさ <output id="swayDampv">5</output></span><input type="range" id="swayDamp" min="1" max="10" value="5"></label>
+        <label for="start"><span class="lbl">スタート位置</span>
+          <select id="start"><option value="left" selected>左手前（①で右へ）</option><option value="right">右手前（①で左へ）</option></select></label>
+        <label for="prob" class="chk"><input type="checkbox" id="prob"> 確率機モード（天井で強アーム）</label>
+</div></details>
+    <details class="grp"><summary>設定に名前を付けて保存</summary><div class="presets">
+      <input id="presetName" aria-label="設定の名前" placeholder="例：駅前ゲーセン 3番台" maxlength="30"><button type="button" class="btn" id="presetSave">今の設定を保存</button>
+      <select id="presetList" aria-label="保存した設定"><option value="">保存した設定を選ぶ</option></select><button type="button" class="btn" id="presetLoad">読み込む</button><button type="button" class="btn" id="presetDel">削除</button>
+      <p class="cmsg" id="presetMsg" role="status"></p></div></details>
+  </section>
+  <section><h2>使い方</h2><details class="grp"><summary>操作と設定の説明</summary><ul class="howto">
+      <li>橋渡し：左右に伸びる2本のバー（アームの開く向きと平行）に乗った箱を、バーの下に落とせばゲット。真ん中を掴んでもまず動きません。手前か奥の端を押して傾け、ずらして落とします。</li>
+      <li>ぬいぐるみ：持ち上げて左手前の取り出し口まで運べばゲット。アームが弱いと途中で落ちます。</li>
+      <li>重心：ちょうど重心を真上から両アームで挟むと、パワーが十分ならバランスキャッチ（BC）で持ち上がります。ずれると重い側に傾いて抜けます。練習モードでは箱の上に重心（赤いピンと十字線）と範囲を表示します。赤い円の中（約±2.5cm）がBCの狙い目、外側のオレンジの円（約±5cm）までは持ち上がっても重い側に傾きます。</li>
+      <li>②で止める：下降制限を「②をもう一度押した高さで止める」にすると、下がっている途中で②を押した高さでアームが止まり、そこで閉じます。押さなければ下まで下がります。</li>
+      <li>ヘッドの揺れ：横や奥への移動が止まった瞬間にヘッドが揺れ、だんだん収まります。揺れたまま下ろすと、爪の当たる位置がずれます。0にすると揺れません。</li>
+      <li>下降制限：「箱スレスレ」は本体が箱の上面ぎりぎりで止まり、アームだけが箱の横へ下ります。「箱より下」は本体ごと箱の横まで下がれます。</li>
+      <li>当たったら：本体かアームが箱に触れた瞬間に止まる／少し・まあまあ・かなり押してから止まる、の4段階。箱がバーにしっかり乗っている間は、押してもバーが受け止めるだけで動きません。落ちかけの箱なら押した分だけ沈んで落ちます。</li>
+      <li>1手ずつの案内：箱の状態に合わせて次の一手（技と下ろす位置）を毎回指示します。指示通りに下ろせたかを判定し、獲得まで続けます。</li>
+      <li>技の練習：技を選ぶと箱がその技の形に置かれ、アームを下ろす位置に黄色い柱が立ちます。プレイ後に「技判定」が出ます。</li>
+      <li>側面カメラにはプレイヤーが映ります。使った金額が増えるほど表情が険しくなり、取れると大喜びします。</li>
+      <li>爪寄せ：片方の爪先を箱の上面に乗せ、もう片方は箱の外に出してアームを閉じると、爪先が上面を捕まえて箱をアームの中心側へ滑らせます。押すより大きく寄せられます。ラバーあり・深い爪角度ほど強く効き、ラバーなしは滑って弱くなります。</li>
+      <li>捩れ：アームが最初から左右に回っている台や、下がりながら回る台を再現します。捩れると爪が箱の角に斜めに当たり、片側だけ引っかかりやすくなります。バーに爪が当たった反動で箱を弾くこともあります。</li>
+      <li>締め付けパワーは閉じて挟む力（左右別）、引き上げパワーは持ち上げ中にアームがゆるまない力です。爪の角度が大きいほど、長いアームほど箱の角や縁に引っかかりやすくなります。ラバーなしは爪が滑ります。</li>
+      <li>アームパワーは0〜99で決めます。橋渡しの練習は5〜30くらいの弱めがおすすめです。左右で強さを変えることもできます。初手で箱の中央を掴み、箱が右に動けば左アームが強い、と見極めます。</li>
+      <li>確率機モード：普段はアームが弱く、決められたプレイ数（天井）に達すると強くなります。強い回はASSISTランプが点きます。</li>
+      <li>大きさ・橋幅・チューブ・爪の角度を変えると景品が置き直されます。</li>
+      <li>右上の小窓をタップするとカメラが入れ替わります。PCのキーは、①が → か D か 1、②が ↑ か W か 2 か スペース、C でカメラの切り替えです。</li>
+    </ul>
+</details>
+  <p class="note">実機の挙動を参考にした練習用シミュレーターで、実際の台の設定や結果を保証するものではありません。設定はこの端末のブラウザの中だけに残ります。</p></section>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/cannon.js/0.6.2/cannon.min.js" integrity="sha384-I+vlbhtggPtDgOcGQ3rwhQl9JEO7qonTByw9baD7Vlc+1bJdn2ucktJAsbo3nmGA" crossorigin="anonymous"></script><script src="../assets/practice/core.js?v=1f918bfa"></script><script src="../assets/practice/ui.js?v=a6b01f2e"></script>
+</main>
+<footer class="foot"><div>プライズカレンダーは個人が運営する非公式サイトです。各メーカー・ゲームセンターとは関係ありません。入荷日は各社の発表をもとにした目安で、店舗・地域により前後します。</div>
+<div class="fl"><a href="../about.html">このサイトについて</a><a href="../board/rules.html">書き込みのルール</a><a href="../privacy.html">プライバシーポリシー</a><a href="https://x.com/ClawDrunker" rel="noopener">X（@ClawDrunker）</a></div>
+<div>※メルカリへのリンクはアフィリエイト（PR）を含みます。リンク経由で購入されると、運営者にメルカリポイントが付与されることがあります。</div>
+<div>β版（試験運用中）です。不具合やご要望はXで教えてください。最終更新：2026-12-27</div></footer>
+<nav class="tabbar" aria-label="メニュー"><a href="../index.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>入荷日</a><a href="../mypage.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.8 6.2.9-4.5 4.4 1.1 6.3L12 17.4l-5.600 3 1.100-6.300L3 9.700l6.200-.9z"/></svg>お気に入り</a><a href="../gamecenters/index.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.200 7-11.500A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg>お店</a><a href="../more.html" aria-current="page"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>もっと</a></nav>
+<script src="../assets/zoom.js?v=9e76dc21" defer></script>
+
+</body></html>
