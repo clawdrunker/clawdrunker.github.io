@@ -1,0 +1,25 @@
+/* 重心シミュレーター。基本の見た目は練習台（practice.css）と共通で、ここには違う部分だけを書く */
+.js .feed{height:min(96vw,calc(100svh - 300px));min-height:300px}.js .feed canvas{touch-action:none}
+.js .osd.otl span{padding:1px 6px;border-radius:3px;background:rgba(10,13,20,.72)}
+.jload{position:absolute;inset:0;display:grid;place-items:center;padding:20px;background:#0a0d14;text-align:center;font-size:15px}.jload[hidden]{display:none}
+.aim{display:grid;grid-template-columns:minmax(0,1fr) 148px;gap:12px;align-items:center;margin-top:12px}
+#pad{display:block;width:100%;aspect-ratio:1;border-radius:6px;touch-action:none;cursor:crosshair}
+.dpad{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,48px);gap:2px}
+.nb{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;border:0;border-radius:6px;background:var(--ink);color:var(--bg);font-size:18px;font-weight:900;line-height:1;touch-action:manipulation}.nb small{font-size:12px;font-weight:700;line-height:1.3}
+.nb:disabled{background:var(--chip);color:var(--off)}.nb.up{grid-area:1/2}.nb.lf{grid-area:2/1}.nb.rt{grid-area:2/3}.nb.dn{grid-area:3/2}
+.jbtn{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.jbtn .btn{padding:8px}.jbtn #btn-predict,.jbtn #btn-scan{grid-column:1/-1}.jbtn .pri:disabled{background:var(--chip);border-color:var(--chip)}.swap{display:none!important}
+.pred{margin:0;font-size:15px;line-height:1.75}
+.jbars{display:grid;gap:8px;margin-top:16px;font-size:14px}.barrow{display:grid;grid-template-columns:6em minmax(0,1fr) 4.4em;gap:10px;align-items:center}.barrow b{text-align:right;font-weight:900;font-variant-numeric:tabular-nums}
+.track{height:8px;border-radius:4px;background:var(--chip);overflow:hidden}.fill{height:100%;background:var(--ink)}.fill.good{background:var(--ac)}
+.jh{margin:18px 0 8px;font-size:15px;font-weight:700}.runs{display:flex;flex-wrap:wrap;gap:8px}.runs[hidden]{display:none}
+.run{min-height:44px;padding:4px 12px;border:0;border-radius:6px;background:var(--chip);font-size:14px;font-weight:700}.run.win{color:var(--ac)}.run[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.jset h2+label{display:block}.jset .grp+h2{margin-top:36px}.jset .cmsg{margin:8px 0 0}.jn{margin:0 0 12px;font-size:14px;line-height:1.6;color:var(--sub)}.jflip{margin-top:0}.jflip .cchip{min-height:50px}
+.jset input:disabled,.cchip:disabled{opacity:.5}
+@media(min-width:900px){.js .feed{height:min(400px,calc(100svh - 440px));min-height:280px}.aim{grid-template-columns:200px 148px;gap:24px}.jbtn{grid-template-columns:repeat(3,1fr)}.jbtn #btn-scan{grid-column:auto}}
+@media(orientation:landscape) and (max-height:500px){
+.js .cpL{position:static;grid-template-columns:minmax(0,1fr) 168px;grid-template-rows:auto auto auto 1fr;gap:8px 12px}.js .cpL.left{grid-template-columns:168px minmax(0,1fr)}
+.js .feed{grid-column:1;grid-row:1/5;height:calc(100svh - 16px);min-height:240px}.js .left .feed{grid-column:2}
+.js .cpL>.aim,.js .cpL>.jbtn,.js .cpL>.camsw{grid-column:2;margin:0}.js .left>.aim,.js .left>.jbtn,.js .left>.camsw{grid-column:1}
+.js .camsw{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.js .camsw .cchip{min-height:36px;padding:2px;font-size:13px}.js #v-xray{grid-column:1/-1}.js .jflip{grid-template-columns:1fr 1fr}
+.js .aim{order:0;grid-template-columns:1fr;justify-items:center;gap:6px}.js #pad{width:150px}.js .dpad{grid-template-columns:repeat(4,1fr);grid-template-rows:40px;width:100%}.js .nb{grid-area:auto!important}
+.js .jbtn{grid-template-columns:1fr}.jbtn .btn{min-height:44px;font-size:14px;grid-column:1!important}.swap{display:flex!important}}

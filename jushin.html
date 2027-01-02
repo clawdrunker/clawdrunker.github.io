@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#FFFFFF"><script>try{if(localStorage.getItem("prize-theme")==="dark"){document.documentElement.dataset.theme="dark";document.querySelector("meta[name=theme-color]").content="#17171A"}}catch(e){}</script>
+<title>重心シミュレーター｜橋渡しの動きを予測 | プライズカレンダー</title>
+<meta name="description" content="箱の重心とアームの位置から、クレーンゲームの橋渡しで箱がどう動くかを予測する無料の3Dシミュレーター。取れる位置を探したり、次の1手を試したりできます。">
+<link rel="canonical" href="https://clawdrunker.github.io/jushin.html">
+<meta property="og:title" content="重心シミュレーター｜橋渡しの動きを予測 | プライズカレンダー"><meta property="og:description" content="箱の重心とアームの位置から、クレーンゲームの橋渡しで箱がどう動くかを予測する無料の3Dシミュレーター。取れる位置を探したり、次の1手を試したりできます。"><meta property="og:type" content="website"><meta property="og:url" content="https://clawdrunker.github.io/jushin.html"><meta property="og:image" content="https://clawdrunker.github.io/og.png"><meta property="og:image:width" content="1380"><meta property="og:image:height" content="724"><meta property="og:image:alt" content="プライズカレンダー：新作プライズの入荷日を、週ごとに。"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="プライズカレンダー"><meta property="og:site_name" content="プライズカレンダー"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@ClawDrunker">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css?v=547cf273c3e5"><link rel="stylesheet" href="assets/practice/practice.css?v=aacba253"><link rel="stylesheet" href="assets/jushin/jushin.css?v=6ea6a107">
+</head><body>
+<header class="hdr"><a class="brand" href="index.html">プライズカレンダー<span class="beta">β版</span></a><nav class="nav" aria-label="サイト内"><a href="index.html">入荷日</a><a href="mypage.html">お気に入り</a><a href="gamecenters/index.html">お店</a><a href="works/index.html">作品別</a><a href="board/index.html">掲示板</a><a href="practice/index.html">練習台</a><a href="kaitori.html">売る・買う</a><a href="yougo.html">クレゲ用語</a><a href="more.html" aria-current="page">もっと</a></nav></header>
+<main class="wrap">
+<h1 class="pt">重心シミュレーター</h1>
+<p class="lead">箱の重心とアームの位置を決めると、その1手で箱がどう動くかを3Dで予測します。自分でアームを動かす練習は<a href="practice/index.html">クレゲ練習台</a>でできます。</p>
+<div class="cp js">
+<div class="cpL" id="stage">
+  <div class="feed" id="feed">
+    <canvas id="view3d" aria-label="橋渡しの台と景品。ドラッグで見る向きを変えられます"></canvas>
+    <div class="osd otl"><span id="chip-phase">準備中</span></div>
+    <div class="osd obl"><span id="chip-aim">狙い</span></div>
+    <div class="jload" id="loading">読み込んでいます…</div>
+  </div>
+  <div class="camsw" role="group" aria-label="見る向き">
+    <button type="button" class="cchip" id="v-front" aria-pressed="true">正面</button>
+    <button type="button" class="cchip" id="v-side" aria-pressed="false">横</button>
+    <button type="button" class="cchip" id="v-top" aria-pressed="false">上</button>
+    <button type="button" class="cchip" id="v-xray" aria-pressed="true" aria-label="箱を透かして重心を表示">重心</button>
+  </div>
+  <div class="aim">
+    <canvas id="pad" width="520" height="520" aria-label="上から見た図。タップでアームを入れる位置を決めます"></canvas>
+    <div class="dpad" role="group" aria-label="狙いを5mm動かす">
+      <button type="button" class="nb up" id="n-up" aria-label="奥へ5mm">↑<small>奥</small></button>
+      <button type="button" class="nb lf" id="n-left" aria-label="左へ5mm">←<small>左</small></button>
+      <button type="button" class="nb rt" id="n-right" aria-label="右へ5mm">→<small>右</small></button>
+      <button type="button" class="nb dn" id="n-down" aria-label="手前へ5mm">↓<small>手前</small></button>
+    </div>
+  </div>
+  <div class="jbtn">
+    <button type="button" class="btn pri xl" id="btn-predict" disabled>この位置で予測する</button>
+    <button type="button" class="btn" id="btn-scan" disabled>取れる位置を探す</button>
+    <button type="button" class="btn" id="btn-next" disabled>次の1手へ</button>
+    <button type="button" class="btn" id="btn-reset" disabled>最初に戻す</button>
+    <button type="button" class="btn swap" id="btn-swap">ボタンを左右逆に</button>
+  </div>
+</div>
+<div class="cpR">
+  <section>
+    <h2>予測</h2>
+    <p class="verdict" id="verdict" role="status">まだ予測していません</p>
+    <p class="pred" id="pred">上から見た図をタップして、アームを入れる位置を決めてください。重心のずれや狙いの誤差を変えて何通りか試し、動き方をまとめて出します。</p>
+    <div class="jbars" id="bars" hidden></div>
+    <p class="jh" id="runs-hint" hidden>それぞれの動きを3Dで見る</p>
+    <div class="runs" id="runs" hidden></div>
+    <p class="tip">結果は目安です。実際の台は設定や箱ごとの差で動きが変わり、同じ位置を狙っても取れるとは限りません。</p>
+  </section>
+  <section id="settings" class="jset">
+    <h2>箱と重心</h2>
+    <label><span class="lbl">箱の種類</span><select id="s-preset">
+      <option value="">自分で入れる</option>
+      <optgroup label="シリーズ（重心は目安）">
+        <option value="gg">ESPRESTO・GLITTER&amp;GLAMOURS（14×25×14cm）</option>
+        <option value="lumi">Luminasta（20×22×13cm）</option>
+        <option value="figa">FIGURIZMα（17×23×12.5cm）</option>
+        <option value="dc">Desktop Cute（14×14.5×9cm）</option>
+        <option value="amp">AMP＋（19×23×10cm）</option>
+        <option value="grand">Grandista（15×25×18cm）</option>
+        <option value="noodle">ぬーどるストッパー（14×20×14cm）</option>
+        <option value="std">一般的な箱（15×20×10cm）</option>
+      </optgroup>
+      <optgroup label="形">
+        <option value="long">長い箱（11×31×8cm）</option>
+        <option value="small">小さい箱（11×15×7cm）</option>
+        <option value="flat">薄い箱（19×25×5cm）</option>
+      </optgroup>
+    </select></label>
+    <p class="cmsg" id="presetNote"></p>
+    <details class="grp" open><summary>重心（箱の中心からのずれ）</summary><div class="grid2"><label><span class="lbl">左右<output id="o-cogX"></output></span><input type="range" id="s-cogX" min="-60" max="60" step="0.5"></label><label><span class="lbl">上下（奥・手前）<output id="o-cogY"></output></span><input type="range" id="s-cogY" min="-80" max="80" step="0.5"></label><label><span class="lbl">表裏（上・下）<output id="o-cogZ"></output></span><input type="range" id="s-cogZ" min="-40" max="40" step="0.5"></label></div></details>
+    <details class="grp"><summary>箱のサイズと重さ</summary><p class="jn">表を上にして寝かせ、縦の向きで内側2本のバーをまたぐ置き方です。</p><div class="grid2"><label><span class="lbl">縦<output id="o-boxH"></output></span><input type="range" id="s-boxH" min="80" max="320" step="5"></label><label><span class="lbl">横<output id="o-boxW"></output></span><input type="range" id="s-boxW" min="60" max="300" step="5"></label><label><span class="lbl">厚み<output id="o-boxD"></output></span><input type="range" id="s-boxD" min="40" max="200" step="5"></label><label><span class="lbl">重さ<output id="o-massG"></output></span><input type="range" id="s-massG" min="100" max="1500" step="10"></label></div></details>
+    <details class="grp"><summary>中身が動く幅</summary><p class="jn">箱を傾けると中で動く景品だけ入れてください。</p><div class="grid2"><label><span class="lbl">左右<output id="o-moveX"></output></span><input type="range" id="s-moveX" min="0" max="40" step="0.5"></label><label><span class="lbl">上下<output id="o-moveY"></output></span><input type="range" id="s-moveY" min="0" max="60" step="0.5"></label><label><span class="lbl">表裏<output id="o-moveZ"></output></span><input type="range" id="s-moveZ" min="0" max="30" step="0.5"></label></div></details>
+    <h2>台とアーム</h2>
+    <details class="grp" open><summary>アームの強さと開き</summary><p class="jn">橋渡しの台は5〜30くらいの弱めが多めです。</p><div class="grid2"><label><span class="lbl">左の強さ<output id="o-pvL"></output></span><input type="range" id="s-pvL" min="0" max="99" step="1"></label><label><span class="lbl">右の強さ<output id="o-pvR"></output></span><input type="range" id="s-pvR" min="0" max="99" step="1"></label><label><span class="lbl">爪の開き<output id="o-openDeg"></output></span><input type="range" id="s-openDeg" min="10" max="45" step="1"></label><label><span class="lbl">下りる深さ<output id="o-dropLimit"></output></span><input type="range" id="s-dropLimit" min="-40" max="80" step="5"></label></div></details>
+    <details class="grp"><summary>橋と箱の置き方</summary><div class="grid2"><label><span class="lbl">橋幅<output id="o-gapPlus"></output></span><input type="range" id="s-gapPlus" min="0" max="40" step="1"></label><label><span class="lbl">箱の前後<output id="o-boxOffZ"></output></span><input type="range" id="s-boxOffZ" min="-30" max="30" step="1"></label>
+      <label><span class="lbl">バーの滑り止め</span><select id="s-tube"><option value="pink">ピンクのチューブ（強い）</option><option value="clear">透明のチューブ（弱い）</option><option value="none">なし（滑る）</option></select></label>
+      <div><span class="lbl">箱の向き</span><div class="camsw jflip" role="group" aria-label="箱の向き"><button type="button" class="cchip" id="fl-0" aria-pressed="true">上側が奥</button><button type="button" class="cchip" id="fl-1" aria-pressed="false">上側が手前</button></div></div></div></details>
+  </section>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js" integrity="sha384-wagZhIFgY4hD+7awjQjR4e2E294y6J2HSnd8eTNc15ZubTeQeVRZwhQJ+W6hnBsf" crossorigin="anonymous"></script><script src="assets/jushin/core.js?v=aa79fdad"></script><script type="module" src="assets/jushin/ui.js?v=04ef28b2"></script>
+</main>
+<footer class="foot"><div>プライズカレンダーは個人が運営する非公式サイトです。各メーカー・ゲームセンターとは関係ありません。入荷日は各社の発表をもとにした目安で、店舗・地域により前後します。</div>
+<div class="fl"><a href="about.html">このサイトについて</a><a href="board/rules.html">書き込みのルール</a><a href="privacy.html">プライバシーポリシー</a><a href="https://x.com/ClawDrunker" rel="noopener">X（@ClawDrunker）</a></div>
+<div>※メルカリへのリンクはアフィリエイト（PR）を含みます。リンク経由で購入されると、運営者にメルカリポイントが付与されることがあります。</div>
+<div>β版（試験運用中）です。不具合やご要望はXで教えてください。最終更新：2026-12-27</div></footer>
+<nav class="tabbar" aria-label="メニュー"><a href="index.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>入荷日</a><a href="mypage.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.8 6.2.9-4.5 4.4 1.1 6.3L12 17.4l-5.600 3 1.100-6.300L3 9.700l6.200-.9z"/></svg>お気に入り</a><a href="gamecenters/index.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.200 7-11.500A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg>お店</a><a href="more.html" aria-current="page"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>もっと</a></nav>
+<script src="assets/zoom.js?v=9e76dc21" defer></script>
+
+</body></html>
